@@ -194,11 +194,11 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
         <div class="blk">
           <div class="rng">
             <div class="top"><label for="cell" data-i18n="cell"></label><output id="cellOut" for="cell"></output></div>
-            <input type="range" id="cell" min="2" max="16" step="1" value="4">
+            <input type="range" id="cell" min="2" max="16" step="1" value="3">
           </div>
           <div class="rng">
             <div class="top"><label for="minDot" data-i18n="minDot"></label><output id="minDotOut" for="minDot"></output></div>
-            <input type="range" id="minDot" min="0.3" max="3" step="0.1" value="0.8">
+            <input type="range" id="minDot" min="0.3" max="3" step="0.1" value="0.7">
           </div>
           <div class="rng">
             <div class="top"><label for="angle" data-i18n="angle"></label><output id="angleOut" for="angle"></output></div>
@@ -206,15 +206,21 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           </div>
           <div class="rng">
             <div class="top"><label for="sat" data-i18n="sat"></label><output id="satOut" for="sat"></output></div>
-            <input type="range" id="sat" min="50" max="250" step="1" value="135">
+            <input type="range" id="sat" min="50" max="250" step="1" value="100">
           </div>
           <div class="rng">
             <div class="top"><label for="bri" data-i18n="bri"></label><output id="briOut" for="bri"></output></div>
-            <input type="range" id="bri" min="60" max="180" step="1" value="110">
+            <input type="range" id="bri" min="60" max="180" step="1" value="100">
           </div>
         </div>
 
         <div class="blk">
+          <label class="chk"><input type="checkbox" id="keep" checked><span data-i18n="keep"></span></label>
+          <div class="rng">
+            <div class="top"><label for="strength" data-i18n="strength"></label><output id="strengthOut" for="strength"></output></div>
+            <input type="range" id="strength" min="0" max="100" step="1" value="50">
+          </div>
+          <p class="hint" data-i18n="keepHint"></p>
           <label class="chk"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
           <label class="chk"><input type="checkbox" id="knock"><span data-i18n="knock"></span></label>
           <span class="lab" id="densLab" data-i18n="densLab"></span>
@@ -310,7 +316,7 @@ const $ = id => document.getElementById(id);
 const MAXPX = 2000;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
-  cell:4, minDot:0.8, angle:45, sat:135, bri:110, pure:false, knock:false, dens:'light',
+  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:false, dens:'light', keep:true, strength:50,
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
   zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
@@ -341,7 +347,9 @@ const I18N = {
     dl:'Unduh PNG {0} DPI (HD)', dlBusy:'Menyiapkan…', zout:'Perkecil', zin:'Perbesar', zfit:'Pusatkan',
     fnSample:'Contoh desain bawaan. Unggah PNG-mu sendiri untuk menggantinya.', fnScaled:' (diperkecil ke {0} × {1} px)',
     info:'Hasil: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  skala {5}×',
-    s3:'Ukuran cetak & unduh', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
+    s3:'Ukuran cetak & unduh',
+    keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone',
+    keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
     sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
     keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan.',
@@ -376,7 +384,9 @@ const I18N = {
     dl:'Download PNG {0} DPI (HD)', dlBusy:'Preparing…', zout:'Zoom out', zin:'Zoom in', zfit:'Center',
     fnSample:'Built-in sample design. Upload your own PNG to replace it.', fnScaled:' (scaled down to {0} × {1} px)',
     info:'Output: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  {5}× scale',
-    s3:'Print size & download', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
+    s3:'Print size & download',
+    keep:'Keep colors & detail (recommended)', strength:'Halftone strength',
+    keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
     sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
     keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo.',
@@ -447,7 +457,7 @@ function setKey(key, v) {
 }
 const PRE = {
   ultra:{cell:2, minDot:0.5, angle:45},
-  standar:{cell:4, minDot:0.8, angle:45},
+  standar:{cell:3, minDot:0.7, angle:45},
   retro:{cell:7, minDot:1.2, angle:30},
   kasar:{cell:12, minDot:2, angle:45}
 };
@@ -463,6 +473,7 @@ bindRange('minDot', 'minDot', v => v.toFixed(1) + 'px', onHalftone);
 bindRange('angle', 'angle', v => v + '°', onHalftone);
 bindRange('sat', 'sat', v => v + '%', onHalftone);
 bindRange('bri', 'bri', v => v + '%', onHalftone);
+bindRange('strength', 'strength', v => v + '%', onHalftone);
 bindRange('tol', 'tol', v => v + '%');
 bindRange('texInt', 'texInt', v => v + '%');
 bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); });
@@ -473,6 +484,7 @@ document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('
   syncPresets(); render(true);
 }));
 $('pure').addEventListener('change', e => { S.pure = e.target.checked; render(); });
+$('keep').addEventListener('change', e => { S.keep = e.target.checked; $('strength').disabled = !S.keep; render(); });
 $('knock').addEventListener('change', e => { S.knock = e.target.checked; render(); });
 document.querySelectorAll('[data-dens]').forEach(b => b.addEventListener('click', () => {
   S.dens = b.dataset.dens;
@@ -705,6 +717,25 @@ function halftone(src, out, scale) {
   const cell = S.cell * scale, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
   const shape = S.shape === 'square' ? 1 : S.shape === 'diamond' ? 2 : 0, thD = th + Math.PI / 4, cD = Math.cos(thD), sD = Math.sin(thD);
   const sat = S.sat / 100, k = S.bri / 100, maxR = cell * 0.7072, off = cell * 0.25;
+  const keep = S.keep, st = S.strength / 100;
+  let adjC = null;
+  if (keep) {
+    // Mode pertahankan warna: piksel asli (sudah disesuaikan) ditampilkan melalui topeng titik.
+    const ad = new ImageData(w, h), q = ad.data;
+    for (let p = 0; p < d.length; p += 4) {
+      const a = d[p + 3]; if (!a) continue;
+      let r = d[p], g = d[p + 1], b = d[p + 2];
+      const gy = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (S.knock && gy < 20) continue;
+      r = gy + (r - gy) * sat; g = gy + (g - gy) * sat; b = gy + (b - gy) * sat;
+      r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      if (S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
+      q[p] = r; q[p + 1] = g; q[p + 2] = b; q[p + 3] = a;
+    }
+    adjC = mk(w, h); adjC.getContext('2d').putImageData(ad, 0, 0);
+  }
   const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
   for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
   const n = Math.ceil(Math.hypot(w, h) / cell / 2) + 2, cx = w / 2, cy = h / 2, dark = S.dens === 'dark';
@@ -712,28 +743,29 @@ function halftone(src, out, scale) {
     for (let i = -n; i <= n; i++) {
       const px = cx + i * cell * cs - j * cell * sn, py = cy + i * cell * sn + j * cell * cs;
       if (px < -cell || py < -cell || px > w + cell || py > h + cell) continue;
-      let sa = 0, sr = 0, sg = 0, sb = 0;
+      let sa = 0, sr = 0, sg = 0, sb = 0, am = 0;
       for (let q = 0; q < 5; q++) {
         const x = Math.round(px + sxo[q]), y = Math.round(py + syo[q]);
         if (x < 0 || y < 0 || x >= w || y >= h) continue;
         const p = (y * w + x) * 4, a = d[p + 3];
-        sa += a; sr += d[p] * a; sg += d[p + 1] * a; sb += d[p + 2] * a;
+        sa += a; sr += d[p] * a; sg += d[p + 1] * a; sb += d[p + 2] * a; if (a > am) am = a;
       }
-      if (sa < 50) continue;
-      const A = sa / 5 / 255;
+      if (sa < (keep ? 12 : 50)) continue;
+      const A = keep ? Math.max(sa / 5 / 255, 0.75 * am / 255) : sa / 5 / 255;
       let r = sr / sa, g = sg / sa, b = sb / sa;
-      if (S.knock && (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.08) continue;
+      if (!keep && S.knock && (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.08) continue;
       const gy = 0.299 * r + 0.587 * g + 0.114 * b;
       r = gy + (r - gy) * sat; g = gy + (g - gy) * sat; b = gy + (b - gy) * sat;
       r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
       g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
       b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255, tone = dark ? 1 - lum : lum;
-      let rad = maxR * Math.sqrt(A * tone);
+      const cov = keep ? Math.pow(A, 0.8) * (1 - st * (1 - tone)) : A * tone;
+      let rad = maxR * Math.sqrt(cov);
       const dia = rad * 2;
       if (dia < minDot) { if (dia < minDot * 0.5) continue; rad = minDot / 2; }
-      if (S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
-      o.fillStyle = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+      if (!keep && S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
+      o.fillStyle = keep ? '#000' : 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
       if (shape === 0) { o.beginPath(); o.arc(px, py, rad, 0, 6.2832); o.fill(); }
       else {
         const hs = (shape === 2 ? 1.025 : 0.8862) * rad, c2 = shape === 2 ? cD : cs, s2 = shape === 2 ? sD : sn;
@@ -746,6 +778,7 @@ function halftone(src, out, scale) {
       }
     }
   }
+  if (adjC) { o.globalCompositeOperation = 'source-in'; o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'source-over'; }
 }
 function blit() {
   if (!S.ht) return;
