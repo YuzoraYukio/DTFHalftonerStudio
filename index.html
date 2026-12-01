@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Halftoner Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -77,6 +76,11 @@ select{width:100%;min-height:36px;padding:6px 8px;border:1px solid var(--line);b
 .sw.t{background-color:var(--chk2);background-image:conic-gradient(var(--chk) 25%,transparent 0 50%,var(--chk) 0 75%,transparent 0);background-size:10px 10px}
 input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);border-radius:5px;background:var(--field);cursor:pointer}
 
+.dims{display:flex;gap:8px;align-items:flex-end}
+.dims .x{padding-bottom:9px;color:var(--muted)}
+.fld{display:grid;gap:3px;min-width:0;flex:1}
+.fld>span{font-weight:600;font-size:12.5px}
+.fld input{width:100%;min-height:36px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--field);font:500 13px var(--f-mono)}
 .viewer{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:grid;gap:10px;min-width:0}
 .stage{position:relative;overflow:hidden;height:clamp(380px,calc(100vh - 190px),860px);border:1px solid var(--line);border-radius:6px;background-color:var(--shirt,#101114);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .stage.checker{background-color:var(--chk2);background-image:conic-gradient(var(--chk) 25%,transparent 0 50%,var(--chk) 0 75%,transparent 0);background-size:18px 18px}
@@ -170,6 +174,7 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             <button class="btn sm" type="button" id="undo" data-i18n="undo" disabled></button>
             <button class="btn sm" type="button" id="reset" data-i18n="reset"></button>
           </div>
+          <p class="hint" data-i18n="keys"></p>
         </div>
       </section>
 
@@ -220,6 +225,15 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
         </div>
 
         <div class="blk">
+          <span class="lab" id="shapeLab" data-i18n="shapeLab"></span>
+          <div class="seg" role="group" aria-labelledby="shapeLab">
+            <button class="btn" type="button" data-shape="circle" aria-pressed="true" data-i18n="shCircle"></button>
+            <button class="btn" type="button" data-shape="square" aria-pressed="false" data-i18n="shSquare"></button>
+            <button class="btn" type="button" data-shape="diamond" aria-pressed="false" data-i18n="shDiamond"></button>
+          </div>
+        </div>
+
+        <div class="blk">
           <span class="lab" id="shirtLab" data-i18n="shirtLab"></span>
           <div class="row" id="shirts" role="group" aria-labelledby="shirtLab">
             <button class="sw t" type="button" data-c="none" data-i18n-aria="swT" aria-label="Transparan" title="Transparan" aria-pressed="false"></button>
@@ -233,6 +247,36 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           </div>
         </div>
       </section>
+
+      <section class="card" aria-labelledby="h-3">
+        <h2 id="h-3"><span class="n">03</span><span data-i18n="s3"></span></h2>
+        <div class="blk">
+          <span class="lab" id="unitLab" data-i18n="unitLab"></span>
+          <div class="seg" role="group" aria-labelledby="unitLab">
+            <button class="btn" type="button" data-unit="px" aria-pressed="true">px</button>
+            <button class="btn" type="button" data-unit="cm" aria-pressed="false">cm</button>
+            <button class="btn" type="button" data-unit="in" aria-pressed="false" data-i18n="uIn"></button>
+          </div>
+          <div class="dims">
+            <label class="fld"><span data-i18n="wLab"></span><input type="number" id="outW" inputmode="decimal" min="1" step="any"></label>
+            <span class="x" aria-hidden="true">&times;</span>
+            <label class="fld"><span data-i18n="hLab"></span><input type="number" id="outH" inputmode="decimal" min="1" step="any"></label>
+          </div>
+          <label class="fld"><span data-i18n="dpiLab"></span><input type="number" id="outDpi" inputmode="numeric" min="72" max="1200" step="1" value="300"></label>
+          <div class="chips" id="sizeChips">
+            <button class="btn sm" type="button" data-sz="1" data-i18n="z1"></button>
+            <button class="btn sm" type="button" data-sz="2">2&times;</button>
+            <button class="btn sm" type="button" data-sz="3">3&times;</button>
+            <button class="btn sm" type="button" data-sz="4">4&times;</button>
+            <button class="btn sm" type="button" data-sz="a4">A4</button>
+            <button class="btn sm" type="button" data-sz="a3">A3</button>
+          </div>
+          <p class="hint" data-i18n="sizeHint"></p>
+        </div>
+        <div class="blk">
+          <label class="chk"><input type="checkbox" id="crop"><span data-i18n="crop"></span></label>
+        </div>
+      </section>
     </div>
 
     <section class="viewer" data-i18n-aria="preview" aria-label="Pratinjau">
@@ -244,7 +288,7 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
       <div class="vbar">
         <div class="grp">
           <button class="btn" type="button" id="hold" data-i18n="hold"></button>
-          <button class="btn primary" type="button" id="dl" data-i18n="dl"></button>
+          <button class="btn primary" type="button" id="dl"></button>
         </div>
         <div class="grp">
           <button class="btn" type="button" id="zout" data-i18n-aria="zout" aria-label="Perkecil">&minus;</button>
@@ -268,7 +312,8 @@ const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
   cell:4, minDot:0.8, angle:45, sat:135, bri:110, pure:false, knock:false, dens:'light',
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
-  zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null
+  zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
+  unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
 };
 const stage = $('stage'), view = $('view'), vctx = view.getContext('2d'), ring = $('ring');
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -293,16 +338,21 @@ const I18N = {
     densLab:'Titik paling besar di area:', dLight:'Terang (kaus gelap)', dDark:'Gelap (kaus terang)',
     shirtLab:'Simulasikan warna kaus:', swT:'Transparan', swW:'Putih', swG:'Abu-abu', swK:'Hitam', swN:'Biru dongker', swM:'Merah marun', swR:'Hijau botol', swC:'Pilih warna kaus sendiri',
     preview:'Pratinjau', result:'Hasil halftone', busy:'Memproses…', hold:'Tahan untuk lihat asli',
-    dl:'Unduh PNG 300 DPI (HD)', dlBusy:'Menyiapkan…', zout:'Perkecil', zin:'Perbesar', zfit:'Pusatkan',
+    dl:'Unduh PNG {0} DPI (HD)', dlBusy:'Menyiapkan…', zout:'Perkecil', zin:'Perbesar', zfit:'Pusatkan',
     fnSample:'Contoh desain bawaan. Unggah PNG-mu sendiri untuk menggantinya.', fnScaled:' (diperkecil ke {0} × {1} px)',
-    info:'{0} × {1} px  ·  {2} × {3} cm pada 300 DPI',
+    info:'Hasil: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  skala {5}×',
+    s3:'Ukuran cetak & unduh', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
+    sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga.',
+    crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
+    keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan.',
+    eLimit:'Ukuran dibatasi menjadi {0} × {1} px agar browser tidak kehabisan memori.',
     eFile:'Berkas harus berupa gambar (PNG disarankan).', eRead:'Gambar tidak dapat dibaca. Coba berkas PNG lain.',
     okReset:'Gambar dikembalikan ke versi awal.',
     wNone:'Tepi gambar sudah transparan, tidak ada latar yang perlu dihapus.',
     wOk:'Latar dihapus ({0}% gambar). Naikkan toleransi bila masih ada sisa.',
     wZero:'Tidak ada piksel yang cocok. Naikkan toleransi warna.',
     okTex:'Tekstur diterapkan. Tekan Urungkan jika kurang cocok.',
-    okSaved:'PNG 300 DPI tersimpan.', okDl:'PNG 300 DPI diunduh.', eDecl:'Unduhan dibatalkan.',
+    okSaved:'PNG tersimpan ({0} × {1} px, {2} DPI).', okDl:'PNG diunduh ({0} × {1} px, {2} DPI).', eDecl:'Unduhan dibatalkan.',
     eHost:'Aplikasi ini tidak bisa menyimpan berkas. Buka halaman di browser atau komputer.',
     eSave:'Gagal menyimpan: {0}', eUnk:'kesalahan tidak dikenal', ePngMk:'Gagal membuat PNG.',
     ePng:'Gagal menyiapkan PNG: {0}', eTry:'coba lagi'
@@ -323,16 +373,21 @@ const I18N = {
     densLab:'Largest dots in:', dLight:'Light areas (dark shirt)', dDark:'Dark areas (light shirt)',
     shirtLab:'Simulate shirt color:', swT:'Transparent', swW:'White', swG:'Gray', swK:'Black', swN:'Navy', swM:'Maroon', swR:'Bottle green', swC:'Pick your own shirt color',
     preview:'Preview', result:'Halftone result', busy:'Processing…', hold:'Hold to see original',
-    dl:'Download PNG 300 DPI (HD)', dlBusy:'Preparing…', zout:'Zoom out', zin:'Zoom in', zfit:'Center',
+    dl:'Download PNG {0} DPI (HD)', dlBusy:'Preparing…', zout:'Zoom out', zin:'Zoom in', zfit:'Center',
     fnSample:'Built-in sample design. Upload your own PNG to replace it.', fnScaled:' (scaled down to {0} × {1} px)',
-    info:'{0} × {1} px  ·  {2} × {3} cm at 300 DPI',
+    info:'Output: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  {5}× scale',
+    s3:'Print size & download', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
+    sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept.',
+    crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
+    keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo.',
+    eLimit:'Size limited to {0} × {1} px so the browser does not run out of memory.',
     eFile:'The file must be an image (PNG recommended).', eRead:'Could not read that image. Try another PNG.',
     okReset:'Image restored to its original version.',
     wNone:'The edges are already transparent, so there is no background to remove.',
     wOk:'Background removed ({0}% of the image). Raise the tolerance if some is left.',
     wZero:'No matching pixels. Raise the color tolerance.',
     okTex:'Texture applied. Press Undo if it does not look right.',
-    okSaved:'PNG 300 DPI saved.', okDl:'PNG 300 DPI downloaded.', eDecl:'Download cancelled.',
+    okSaved:'PNG saved ({0} × {1} px, {2} DPI).', okDl:'PNG downloaded ({0} × {1} px, {2} DPI).', eDecl:'Download cancelled.',
     eHost:'This app cannot save files. Open the page in a browser or on a computer.',
     eSave:'Could not save: {0}', eUnk:'unknown error', ePngMk:'Could not create the PNG.',
     ePng:'Could not prepare the PNG: {0}', eTry:'try again'
@@ -357,7 +412,7 @@ function applyLang() {
     if (el.hasAttribute('title')) el.setAttribute('title', v);
   });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
-  updateFname(); updateInfo();
+  updateFname(); updateInfo(); updateDlLabel();
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   LANG = b.dataset.lang;
@@ -373,8 +428,9 @@ function toast(msg) {
 }
 function updateInfo() {
   if (!S.w) return;
-  const cm = px => { const v = (px / 300 * 2.54).toFixed(1); return LANG === 'id' ? v.replace('.', ',') : v; };
-  $('info').textContent = t('info', S.w, S.h, cm(S.w), cm(S.h));
+  const nf = (v, d) => { const x = v.toFixed(d); return LANG === 'id' ? x.replace('.', ',') : x; };
+  const cm = px => nf(px / S.dpi * 2.54, 1);
+  $('info').textContent = t('info', S.outW, S.outH, cm(S.outW), cm(S.outH), S.dpi, nf(S.outW / S.w, 1));
 }
 
 /* ---------- Kontrol slider ---------- */
@@ -485,7 +541,7 @@ function setSource(img, name, sample) {
   view.width = w; view.height = h;
   S.fn = sample ? null : { name, w, h, scaled: sc < 1 };
   updateFname();
-  fit(); updateInfo(); render(true);
+  S.outW = w; S.outH = h; showSize(); fit(); render(true);
 }
 function loadFile(f) {
   if (!f || !/^image\//.test(f.type)) { toast(t('eFile')); return; }
@@ -642,11 +698,12 @@ $('texBtn').addEventListener('click', () => {
 });
 
 /* ---------- Mesin halftone ---------- */
-function halftone() {
-  const src = S.work, out = S.ht, w = S.w, h = S.h;
+function halftone(src, out, scale) {
+  const w = src.width, h = src.height, minDot = S.minDot * scale;
   const o = out.getContext('2d'); o.clearRect(0, 0, w, h);
   const d = ctxOf(src).getImageData(0, 0, w, h).data;
-  const cell = S.cell, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  const cell = S.cell * scale, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  const shape = S.shape === 'square' ? 1 : S.shape === 'diamond' ? 2 : 0, thD = th + Math.PI / 4, cD = Math.cos(thD), sD = Math.sin(thD);
   const sat = S.sat / 100, k = S.bri / 100, maxR = cell * 0.7072, off = cell * 0.25;
   const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
   for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
@@ -674,10 +731,19 @@ function halftone() {
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255, tone = dark ? 1 - lum : lum;
       let rad = maxR * Math.sqrt(A * tone);
       const dia = rad * 2;
-      if (dia < S.minDot) { if (dia < S.minDot * 0.5) continue; rad = S.minDot / 2; }
+      if (dia < minDot) { if (dia < minDot * 0.5) continue; rad = minDot / 2; }
       if (S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
       o.fillStyle = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
-      o.beginPath(); o.arc(px, py, rad, 0, 6.2832); o.fill();
+      if (shape === 0) { o.beginPath(); o.arc(px, py, rad, 0, 6.2832); o.fill(); }
+      else {
+        const hs = (shape === 2 ? 1.025 : 0.8862) * rad, c2 = shape === 2 ? cD : cs, s2 = shape === 2 ? sD : sn;
+        o.beginPath();
+        o.moveTo(px + hs * (s2 - c2), py - hs * (s2 + c2));
+        o.lineTo(px + hs * (c2 + s2), py + hs * (s2 - c2));
+        o.lineTo(px + hs * (c2 - s2), py + hs * (s2 + c2));
+        o.lineTo(px - hs * (c2 + s2), py + hs * (c2 - s2));
+        o.closePath(); o.fill();
+      }
     }
   }
 }
@@ -695,7 +761,7 @@ function render(now) {
 function doRender() {
   clearTimeout(rt);
   if (!S.work) return;
-  halftone(); blit(); $('busy').classList.remove('on');
+  halftone(S.work, S.ht, 1); blit(); $('busy').classList.remove('on');
 }
 
 /* ---------- Zoom & geser ---------- */
@@ -813,11 +879,11 @@ async function pngWithDpi(blob, dpi) {
   out.set(buf.subarray(0, 33), 0); out.set(chunk, 33); out.set(buf.subarray(33), 54);
   return new Blob([out], { type: 'image/png' });
 }
-async function saveBlob(blob, filename) {
+async function saveBlob(blob, filename, ow, oh) {
   let dl = null;
   try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (_) { dl = null; }
   if (dl) {
-    try { await dl.save({ filename, data: blob }); toast(t('okSaved')); }
+    try { await dl.save({ filename, data: blob }); toast(t('okSaved', ow, oh, S.dpi)); }
     catch (err) {
       const c = err && err.code;
       toast(c === 'declined' ? t('eDecl') : c === 'host_unavailable' ? t('eHost') : t('eSave', (err && err.message) || c || t('eUnk')));
@@ -826,21 +892,129 @@ async function saveBlob(blob, filename) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast(t('okDl'));
+  toast(t('okDl', ow, oh, S.dpi));
 }
+/* ---------- Ukuran cetak ---------- */
+const MAXSIDE = 6000, MAXPIX = 25e6, PAGES = { a4:[8.2677, 11.6929], a3:[11.6929, 16.5354] };
+const dec = () => S.unit === 'px' ? 0 : S.unit === 'cm' ? 2 : 3;
+const toU = px => S.unit === 'px' ? px : S.unit === 'cm' ? px / S.dpi * 2.54 : px / S.dpi;
+const fromU = v => S.unit === 'px' ? v : S.unit === 'cm' ? v / 2.54 * S.dpi : v * S.dpi;
+function limitOut() {
+  const ar = S.h / S.w, req = Math.round(S.outW);
+  let w = clamp(req, 16, MAXSIDE), h = Math.round(w * ar);
+  if (h > MAXSIDE) { h = MAXSIDE; w = Math.round(h / ar); }
+  if (w * h > MAXPIX) { const k = Math.sqrt(MAXPIX / (w * h)); w = Math.floor(w * k); h = Math.round(w * ar); }
+  S.outW = Math.max(16, w); S.outH = Math.max(1, h);
+  return req !== S.outW;
+}
+function updateDlLabel() { $('dl').textContent = t('dl', S.dpi); }
+function syncSizeChips() {
+  document.querySelectorAll('#sizeChips [data-sz]').forEach(b => {
+    const k = parseFloat(b.dataset.sz);
+    b.setAttribute('aria-pressed', String(!isNaN(k) && S.w > 0 && Math.abs(S.outW / S.w - k) < 0.002));
+  });
+}
+function showSize() {
+  if (!S.w) return;
+  $('outW').value = toU(S.outW).toFixed(dec()); $('outH').value = toU(S.outH).toFixed(dec());
+  updateInfo(); updateDlLabel(); syncSizeChips();
+}
+$('outW').addEventListener('input', e => {
+  const v = parseFloat(e.target.value), px = fromU(v);
+  if (!S.w || !(px >= 16)) return;
+  S.outW = px;
+  if (limitOut()) { showSize(); toast(t('eLimit', S.outW, S.outH)); }
+  else { $('outH').value = toU(S.outH).toFixed(dec()); updateInfo(); syncSizeChips(); }
+});
+$('outH').addEventListener('input', e => {
+  const v = parseFloat(e.target.value), px = fromU(v);
+  if (!S.w || !(px >= 16)) return;
+  S.outW = px * S.w / S.h;
+  if (limitOut()) { showSize(); toast(t('eLimit', S.outW, S.outH)); }
+  else { $('outW').value = toU(S.outW).toFixed(dec()); updateInfo(); syncSizeChips(); }
+});
+['outW', 'outH'].forEach(id => $(id).addEventListener('change', () => { if (S.w) { limitOut(); showSize(); } }));
+$('outDpi').addEventListener('change', e => {
+  const v = clamp(Math.round(parseFloat(e.target.value) || 300), 72, 1200), old = S.dpi;
+  S.dpi = v; e.target.value = v;
+  if (S.unit !== 'px' && S.w) { S.outW = S.outW * v / old; if (limitOut()) toast(t('eLimit', S.outW, S.outH)); }
+  showSize();
+});
+document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => {
+  S.unit = b.dataset.unit;
+  document.querySelectorAll('[data-unit]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  showSize();
+}));
+document.querySelectorAll('#sizeChips [data-sz]').forEach(b => b.addEventListener('click', () => {
+  if (!S.w) return;
+  const k = parseFloat(b.dataset.sz);
+  if (!isNaN(k)) S.outW = S.w * k;
+  else {
+    let [pw, ph] = PAGES[b.dataset.sz]; if (S.w > S.h) [pw, ph] = [ph, pw];
+    S.outW = Math.min(pw, ph * S.w / S.h) * S.dpi;
+  }
+  if (limitOut()) toast(t('eLimit', S.outW, S.outH));
+  showSize();
+}));
+$('crop').addEventListener('change', e => { S.crop = e.target.checked; });
+document.querySelectorAll('[data-shape]').forEach(b => b.addEventListener('click', () => {
+  S.shape = b.dataset.shape;
+  document.querySelectorAll('[data-shape]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  render();
+}));
+
+function cropAlpha(c) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4 + 3;
+    for (let x = 0; x < w; x++) if (d[row + x * 4] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  }
+  if (x1 < 0 || (x0 === 0 && y0 === 0 && x1 === w - 1 && y1 === h - 1)) return c;
+  const o = mk(x1 - x0 + 1, y1 - y0 + 1);
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o;
+}
+function buildExport() {
+  let out;
+  if (S.outW === S.w && S.outH === S.h) { doRender(); out = S.ht; }
+  else {
+    const src = mk(S.outW, S.outH), g = src.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(S.work, 0, 0, S.outW, S.outH);
+    out = mk(S.outW, S.outH);
+    halftone(src, out, S.outW / S.w);
+  }
+  return S.crop ? cropAlpha(out) : out;
+}
+
 $('dl').addEventListener('click', () => {
   if (!S.work) return;
   const btn = $('dl'); btn.disabled = true; btn.textContent = t('dlBusy');
   setTimeout(async () => {
     try {
-      doRender();
-      const blob = await new Promise(res => S.ht.toBlob(res, 'image/png'));
+      const out = await buildExport();
+      const blob = await new Promise(res => out.toBlob(res, 'image/png'));
       if (!blob) throw new Error(t('ePngMk'));
       const base = (S.name || 'desain').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'desain';
-      await saveBlob(await pngWithDpi(blob, 300), base + '-halftone-300dpi.png');
+      await saveBlob(await pngWithDpi(blob, S.dpi), base + '-halftone-' + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
     } catch (err) { toast(t('ePng', err && err.message ? err.message : t('eTry'))); }
-    btn.disabled = false; btn.textContent = t('dl');
+    btn.disabled = false; updateDlLabel();
   }, 30);
+});
+
+/* ---------- Pintasan keyboard ---------- */
+document.addEventListener('keydown', e => {
+  const tg = e.target, tag = tg && tg.tagName;
+  if (tag === 'SELECT' || (tag === 'INPUT' && (tg.type === 'number' || tg.type === 'text'))) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!$('undo').disabled) $('undo').click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'e') document.querySelector('[data-tool="erase"]').click();
+  else if (k === 'v') document.querySelector('[data-tool="pan"]').click();
+  else if (k === '[') $('brushMinus').click();
+  else if (k === ']') $('brushPlus').click();
+  else if (k === '0') fit();
 });
 
 /* ---------- Mulai ---------- */
@@ -849,5 +1023,3 @@ syncPresets();
 setSource(makeSample(), 'contoh', true);
 })();
 </script>
-
-</body></html>
