@@ -194,10 +194,8 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
         <div class="blk">
           <div class="rng">
             <div class="top"><label for="cell" data-i18n="cell"></label><output id="cellOut" for="cell"></output></div>
-            <input type="range" id="cell" min="1" max="16" step="0.05" value="2">
+            <input type="range" id="cell" min="1" max="16" step="0.25" value="2">
           </div>
-          <label class="fld"><span data-i18n="lpiLab"></span><input type="number" id="lpi" inputmode="decimal" min="1" step="any"></label>
-          <p class="hint" data-i18n="lpiHint"></p>
           <div class="rng">
             <div class="top"><label for="minDot" data-i18n="minDot"></label><output id="minDotOut" for="minDot"></output></div>
             <input type="range" id="minDot" min="0.3" max="3" step="0.1" value="0.7">
@@ -373,7 +371,6 @@ const I18N = {
     keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone', pack:'Kepadatan titik (makin tinggi makin rapat)',
     styleLab:'Gaya titik:', stSolid:'Titik solid', stHoles:'Lubang transparan', holeSize:'Ukuran lubang (luas)', holeTr:'Transparansi lubang',
     holeHint:'Gambar tetap solid dan titik dilubangi. 100% berarti lubang tembus penuh; turunkan jika lubang ingin tetap sedikit berwarna.',
-    lpiLab:'LPI (garis per inci)', lpiHint:'Dihitung dari ukuran sel, DPI, dan ukuran cetak. Contoh: sel 4 px pada 300 DPI = 75 LPI. Ubah LPI untuk mengatur ukuran sel.',
     keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
     sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga. Tidak ada batas ukuran buatan, tetapi gambar yang sangat besar memakan banyak memori dan waktu.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
@@ -413,7 +410,6 @@ const I18N = {
     keep:'Keep colors & detail (recommended)', strength:'Halftone strength', pack:'Dot packing (higher = tighter)',
     styleLab:'Dot style:', stSolid:'Solid dots', stHoles:'Transparent holes', holeSize:'Hole size (area)', holeTr:'Hole transparency',
     holeHint:'The artwork stays solid and the dots are cut out of it. 100% makes the holes fully see-through; lower it to leave the holes slightly tinted.',
-    lpiLab:'LPI (lines per inch)', lpiHint:'Worked out from the cell size, DPI and print size. Example: a 4 px cell at 300 DPI = 75 LPI. Change LPI to set the cell size.',
     keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
     sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept. There is no built-in size limit, but very large images use a lot of memory and time.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
@@ -469,7 +465,6 @@ function updateInfo() {
   const nf = (v, d) => { const x = v.toFixed(d); return LANG === 'id' ? x.replace('.', ',') : x; };
   const cm = px => nf(px / S.dpi * 2.54, 1);
   $('info').textContent = t('info', S.outW, S.outH, cm(S.outW), cm(S.outH), S.dpi, nf(S.outW / S.w, 1));
-  if (document.activeElement !== $('lpi')) showLpi();
 }
 
 /* ---------- Kontrol slider ---------- */
@@ -847,20 +842,7 @@ function blit() {
   vctx.drawImage(S.showOrig ? S.work : S.ht, 0, 0);
 }
 let rt = 0;
-function showLpi() {
-  if (!S.w || !S.outW) return;
-  const v = S.dpi / (S.cell * S.outW / S.w);
-  $('lpi').value = (Math.round(v * 10) / 10).toString();
-}
-$('lpi').addEventListener('input', e => {
-  const v = parseFloat(e.target.value);
-  if (!S.w || !(v > 0)) return;
-  setKey('cell', clamp(Math.round(S.dpi / v * S.w / S.outW * 20) / 20, 1, 16));
-  syncPresets(); render();
-});
-$('lpi').addEventListener('change', showLpi);
 function render(now) {
-  if (document.activeElement !== $('lpi')) showLpi();
   if (!S.work) return;
   clearTimeout(rt); $('busy').classList.add('on');
   rt = setTimeout(doRender, now ? 30 : 140);
@@ -1021,7 +1003,6 @@ function syncSizeChips() {
 }
 function showSize() {
   if (!S.w) return;
-  showLpi();
   $('outW').value = toU(S.outW).toFixed(dec()); $('outH').value = toU(S.outH).toFixed(dec());
   updateInfo(); updateDlLabel(); syncSizeChips();
 }
