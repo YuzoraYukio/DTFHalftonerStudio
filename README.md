@@ -21,7 +21,7 @@ A browser-based, print-focused halftone editor for turning artwork into vivid, D
 
 ## Using the studio
 
-1. Open `index.html` in a modern browser, or use GitHub Pages once it is enabled.
+1. Open the [live studio](https://yuzorayukio.github.io/DTFHalftonerStudio/) or `index.html` in a modern browser.
 2. Upload, drag, paste, or open the built-in sample artwork.
 3. Prepare the image by removing its background or applying texture.
 4. Choose a quality preset, then fine-tune the halftone settings.
@@ -83,8 +83,8 @@ All image processing happens locally in the browser. Uploaded artwork is not sen
 
 ## Browser support
 
-A recent browser with HTML canvas, Pointer Events, ResizeObserver, and modern JavaScript support is recommended. Some browsers may apply download behavior differently, especially when running from a local file.
+A recent browser with HTML Canvas, Pointer Events, ResizeObserver, and modern JavaScript support is recommended. Download behavior can vary between browsers, especially when the page is opened directly from disk.
 
 ## License
 
-No license has been specified for this repository. Add a license file before treating the project as open source or reusing it outside its owner’s authorization.
+This project is licensed under the [MIT License](LICENSE).
