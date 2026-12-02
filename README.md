@@ -177,4 +177,4 @@ A recent browser with support for HTML Canvas, Pointer Events, ResizeObserver, m
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [License](LICENSE).
