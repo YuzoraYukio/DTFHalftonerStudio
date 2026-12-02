@@ -317,7 +317,7 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const MAXPX = 4000;
+const MAXPX = Infinity;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
   cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:false, dens:'light', keep:true, strength:20, pack:80,
@@ -326,7 +326,7 @@ const S = {
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
 };
 const stage = $('stage'), view = $('view'), vctx = view.getContext('2d'), ring = $('ring');
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; if (!c.getContext('2d')) throw new Error(t('eBig')); return c; };
 const ctxOf = c => c.getContext('2d', { willReadFrequently:true });
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -354,7 +354,7 @@ const I18N = {
     s3:'Ukuran cetak & unduh',
     keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone', pack:'Kepadatan titik (makin tinggi makin rapat)',
     keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
-    sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga.',
+    sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga. Tidak ada batas ukuran buatan, tetapi gambar yang sangat besar memakan banyak memori dan waktu.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
     keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan.',
     eLimit:'Ukuran dibatasi menjadi {0} × {1} px agar browser tidak kehabisan memori.',
@@ -366,7 +366,7 @@ const I18N = {
     okTex:'Tekstur diterapkan. Tekan Urungkan jika kurang cocok.',
     okSaved:'PNG tersimpan ({0} × {1} px, {2} DPI).', okDl:'PNG diunduh ({0} × {1} px, {2} DPI).', eDecl:'Unduhan dibatalkan.',
     eHost:'Aplikasi ini tidak bisa menyimpan berkas. Buka halaman di browser atau komputer.',
-    eSave:'Gagal menyimpan: {0}', eUnk:'kesalahan tidak dikenal', ePngMk:'Gagal membuat PNG.',
+    eSave:'Gagal menyimpan: {0}', eUnk:'kesalahan tidak dikenal', ePngMk:'Gagal membuat PNG. Ukuran mungkin terlalu besar untuk browser ini; kecilkan ukuran lalu coba lagi.', eBig:'Ukuran terlalu besar untuk memori browser ini.',
     ePng:'Gagal menyiapkan PNG: {0}', eTry:'coba lagi'
   },
   en: {
@@ -391,7 +391,7 @@ const I18N = {
     s3:'Print size & download',
     keep:'Keep colors & detail (recommended)', strength:'Halftone strength', pack:'Dot packing (higher = tighter)',
     keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
-    sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept.',
+    sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept. There is no built-in size limit, but very large images use a lot of memory and time.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
     keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo.',
     eLimit:'Size limited to {0} × {1} px so the browser does not run out of memory.',
@@ -403,7 +403,7 @@ const I18N = {
     okTex:'Texture applied. Press Undo if it does not look right.',
     okSaved:'PNG saved ({0} × {1} px, {2} DPI).', okDl:'PNG downloaded ({0} × {1} px, {2} DPI).', eDecl:'Download cancelled.',
     eHost:'This app cannot save files. Open the page in a browser or on a computer.',
-    eSave:'Could not save: {0}', eUnk:'unknown error', ePngMk:'Could not create the PNG.',
+    eSave:'Could not save: {0}', eUnk:'unknown error', ePngMk:'Could not create the PNG. The size may be too large for this browser; reduce it and try again.', eBig:'The size is too large for this browser\'s memory.',
     ePng:'Could not prepare the PNG: {0}', eTry:'try again'
   }
 };
@@ -571,7 +571,7 @@ function setSource(img, name, sample) {
 function loadFile(f) {
   if (!f || !/^image\//.test(f.type)) { toast(t('eFile')); return; }
   const url = URL.createObjectURL(f), img = new Image();
-  img.onload = () => { URL.revokeObjectURL(url); setSource(img, f.name, false); };
+  img.onload = () => { URL.revokeObjectURL(url); try { setSource(img, f.name, false); } catch (err) { toast(err && err.message ? err.message : t('eRead')); } };
   img.onerror = () => { URL.revokeObjectURL(url); toast(t('eRead')); };
   img.src = url;
 }
@@ -944,16 +944,14 @@ async function saveBlob(blob, filename, ow, oh) {
   toast(t('okDl', ow, oh, S.dpi));
 }
 /* ---------- Ukuran cetak ---------- */
-const MAXSIDE = 6000, MAXPIX = 25e6, PAGES = { a4:[8.2677, 11.6929], a3:[11.6929, 16.5354] };
+const PAGES = { a4:[8.2677, 11.6929], a3:[11.6929, 16.5354] };
 const dec = () => S.unit === 'px' ? 0 : S.unit === 'cm' ? 2 : 3;
 const toU = px => S.unit === 'px' ? px : S.unit === 'cm' ? px / S.dpi * 2.54 : px / S.dpi;
 const fromU = v => S.unit === 'px' ? v : S.unit === 'cm' ? v / 2.54 * S.dpi : v * S.dpi;
 function limitOut() {
   const ar = S.h / S.w, req = Math.round(S.outW);
-  let w = clamp(req, 16, MAXSIDE), h = Math.round(w * ar);
-  if (h > MAXSIDE) { h = MAXSIDE; w = Math.round(h / ar); }
-  if (w * h > MAXPIX) { const k = Math.sqrt(MAXPIX / (w * h)); w = Math.floor(w * k); h = Math.round(w * ar); }
-  S.outW = Math.max(16, w); S.outH = Math.max(1, h);
+  const w = Math.max(16, req), h = Math.round(w * ar);
+  S.outW = w; S.outH = Math.max(1, h);
   return req !== S.outW;
 }
 function updateDlLabel() { $('dl').textContent = t('dl', S.dpi); }
