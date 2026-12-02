@@ -225,6 +225,22 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             <input type="range" id="pack" min="20" max="100" step="1" value="40">
           </div>
           <p class="hint" data-i18n="keepHint"></p>
+          <span class="lab" id="styleLab" data-i18n="styleLab"></span>
+          <div class="seg" role="group" aria-labelledby="styleLab">
+            <button class="btn" type="button" data-dstyle="solid" aria-pressed="true" data-i18n="stSolid"></button>
+            <button class="btn" type="button" data-dstyle="holes" aria-pressed="false" data-i18n="stHoles"></button>
+          </div>
+          <div class="blk" id="holeCtl" hidden>
+            <div class="rng">
+              <div class="top"><label for="holeSize" data-i18n="holeSize"></label><output id="holeSizeOut" for="holeSize"></output></div>
+              <input type="range" id="holeSize" min="5" max="60" step="1" value="25">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="holeTr" data-i18n="holeTr"></label><output id="holeTrOut" for="holeTr"></output></div>
+              <input type="range" id="holeTr" min="10" max="100" step="1" value="100">
+            </div>
+            <p class="hint" data-i18n="holeHint"></p>
+          </div>
           <label class="chk"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
           <label class="chk"><input type="checkbox" id="knock" checked><span data-i18n="knock"></span></label>
           <span class="lab" id="densLab" data-i18n="densLab"></span>
@@ -320,7 +336,7 @@ const $ = id => document.getElementById(id);
 const MAXPX = Infinity;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
-  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:true, dens:'light', keep:true, strength:50, pack:40,
+  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:true, dens:'light', keep:true, strength:50, pack:40, holes:false, holeSize:25, holeTr:100,
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
   zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
@@ -353,6 +369,8 @@ const I18N = {
     info:'Hasil: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  skala {5}×',
     s3:'Ukuran cetak & unduh',
     keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone', pack:'Kepadatan titik (makin tinggi makin rapat)',
+    styleLab:'Gaya titik:', stSolid:'Titik solid', stHoles:'Lubang transparan', holeSize:'Ukuran lubang (luas)', holeTr:'Transparansi lubang',
+    holeHint:'Gambar tetap solid dan titik dilubangi. 100% berarti lubang tembus penuh; turunkan jika lubang ingin tetap sedikit berwarna.',
     keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
     sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga. Tidak ada batas ukuran buatan, tetapi gambar yang sangat besar memakan banyak memori dan waktu.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
@@ -390,6 +408,8 @@ const I18N = {
     info:'Output: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  {5}× scale',
     s3:'Print size & download',
     keep:'Keep colors & detail (recommended)', strength:'Halftone strength', pack:'Dot packing (higher = tighter)',
+    styleLab:'Dot style:', stSolid:'Solid dots', stHoles:'Transparent holes', holeSize:'Hole size (area)', holeTr:'Hole transparency',
+    holeHint:'The artwork stays solid and the dots are cut out of it. 100% makes the holes fully see-through; lower it to leave the holes slightly tinted.',
     keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
     sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept. There is no built-in size limit, but very large images use a lot of memory and time.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
@@ -467,14 +487,24 @@ const PRE = {
   kasar:{f:0.004, angle:45}
 };
 function presetVals(key) {
-  const p = PRE[key], L = Math.max(S.w || 1000, S.h || 1000);
-  const cell = clamp(Math.round(p.f * L * 4) / 4, 1.25, 16);
-  return { cell, minDot: clamp(Math.round(cell * 2.5) / 10, 0.3, 3), angle: p.angle };
+  // Setiap preset selalu punya ukuran sel berbeda, juga pada gambar kecil, supaya dua tombol tidak pernah menyala bersamaan.
+  const L = Math.max(S.w || 1000, S.h || 1000), order = ['ultra', 'standar', 'retro', 'kasar'], steps = [0, 0.5, 0.5, 1];
+  let prev = 0, cell = 1;
+  for (let i = 0; i < order.length; i++) {
+    const raw = Math.round(PRE[order[i]].f * L * 4) / 4;
+    cell = Math.min(16, Math.max(i === 0 ? 1 : prev + steps[i], raw));
+    prev = cell;
+    if (order[i] === key) break;
+  }
+  return { cell, minDot: clamp(Math.round(cell * 2.5) / 10, 0.3, 3), angle: PRE[key].angle };
 }
 function syncPresets() {
+  let hit = false;
   document.querySelectorAll('#presets [data-p]').forEach(b => {
     const p = presetVals(b.dataset.p);
-    b.setAttribute('aria-pressed', String(p.cell === S.cell && Math.abs(p.minDot - S.minDot) < 0.05 && p.angle === S.angle));
+    const on = !hit && p.cell === S.cell && Math.abs(p.minDot - S.minDot) < 0.05 && p.angle === S.angle;
+    if (on) hit = true;
+    b.setAttribute('aria-pressed', String(on));
   });
 }
 const onHalftone = () => { syncPresets(); render(); };
@@ -485,6 +515,8 @@ bindRange('sat', 'sat', v => v + '%', onHalftone);
 bindRange('bri', 'bri', v => v + '%', onHalftone);
 bindRange('strength', 'strength', v => v + '%', onHalftone);
 bindRange('pack', 'pack', v => v + '%', onHalftone);
+bindRange('holeSize', 'holeSize', v => v + '%', onHalftone);
+bindRange('holeTr', 'holeTr', v => v + '%', onHalftone);
 bindRange('tol', 'tol', v => v + '%');
 bindRange('texInt', 'texInt', v => v + '%');
 bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); });
@@ -495,7 +527,13 @@ document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('
   syncPresets(); render(true);
 }));
 $('pure').addEventListener('change', e => { S.pure = e.target.checked; render(); });
-$('keep').addEventListener('change', e => { S.keep = e.target.checked; $('strength').disabled = $('pack').disabled = !S.keep; render(); });
+function syncStyle() {
+  document.querySelectorAll('[data-dstyle]').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.dstyle === 'holes') === S.holes)); b.disabled = !S.keep; });
+  $('holeCtl').hidden = !(S.keep && S.holes);
+  $('strength').disabled = $('pack').disabled = !S.keep || S.holes;
+}
+$('keep').addEventListener('change', e => { S.keep = e.target.checked; syncStyle(); render(); });
+document.querySelectorAll('[data-dstyle]').forEach(b => b.addEventListener('click', () => { S.holes = b.dataset.dstyle === 'holes'; syncStyle(); render(); }));
 $('knock').addEventListener('change', e => { S.knock = e.target.checked; render(); });
 document.querySelectorAll('[data-dens]').forEach(b => b.addEventListener('click', () => {
   S.dens = b.dataset.dens;
@@ -730,7 +768,7 @@ function halftone(src, out, scale) {
   const cell = S.cell * scale, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
   const shape = S.shape === 'square' ? 1 : S.shape === 'diamond' ? 2 : 0, thD = th + Math.PI / 4, cD = Math.cos(thD), sD = Math.sin(thD);
   const sat = S.sat / 100, k = S.bri / 100, maxR = cell * 0.7072, off = cell * 0.25;
-  const keep = S.keep, st = S.strength / 100;
+  const keep = S.keep, st = S.strength / 100, holes = keep && S.holes;
   let adjC = null;
   if (keep) {
     // Mode pertahankan warna: piksel asli (sudah disesuaikan) ditampilkan melalui topeng titik.
@@ -753,6 +791,7 @@ function halftone(src, out, scale) {
   for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
   const n = Math.ceil(Math.hypot(w, h) / cell / 2) + 2, cx = w / 2, cy = h / 2, dark = S.dens === 'dark';
   let open = false, cnt = 0;
+  if (holes) { o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'destination-out'; }
   for (let j = -n; j <= n; j++) {
     for (let i = -n; i <= n; i++) {
       const px = cx + i * cell * cs - j * cell * sn, py = cy + i * cell * sn + j * cell * cs;
@@ -775,11 +814,11 @@ function halftone(src, out, scale) {
       b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255, tone = dark ? 1 - lum : lum;
       const cov = keep ? Math.pow(A, 0.8) * (S.pack / 100) * (1 - st * (1 - tone)) : A * tone;
-      let rad = maxR * Math.sqrt(cov);
+      let rad = holes ? cell * Math.sqrt(S.holeSize / 100 / Math.PI * Math.min(1, A)) : maxR * Math.sqrt(cov);
       const dia = rad * 2;
       if (dia < minDot) { if (dia < minDot * 0.5) continue; rad = minDot / 2; }
       if (!keep && S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
-      if (keep) { if (!open) { o.fillStyle = '#000'; o.beginPath(); open = true; } }
+      if (keep) { if (!open) { o.fillStyle = holes ? 'rgba(0,0,0,' + (S.holeTr / 100) + ')' : '#000'; o.beginPath(); open = true; } }
       else { o.fillStyle = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')'; o.beginPath(); }
       if (shape === 0) { if (keep) o.moveTo(px + rad, py); o.arc(px, py, rad, 0, 6.2832); }
       else {
@@ -794,7 +833,8 @@ function halftone(src, out, scale) {
     }
   }
   if (open) o.fill();
-  if (adjC) { o.globalCompositeOperation = 'source-in'; o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'source-over'; }
+  if (holes) o.globalCompositeOperation = 'source-over';
+  else if (adjC) { o.globalCompositeOperation = 'source-in'; o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'source-over'; }
 }
 function blit() {
   if (!S.ht) return;
@@ -1065,6 +1105,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Mulai ---------- */
+syncStyle();
 applyLang();
 syncPresets();
 setSource(makeSample(), 'contoh', true);
