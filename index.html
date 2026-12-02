@@ -218,15 +218,15 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           <label class="chk"><input type="checkbox" id="keep" checked><span data-i18n="keep"></span></label>
           <div class="rng">
             <div class="top"><label for="strength" data-i18n="strength"></label><output id="strengthOut" for="strength"></output></div>
-            <input type="range" id="strength" min="0" max="100" step="1" value="20">
+            <input type="range" id="strength" min="0" max="100" step="1" value="50">
           </div>
           <div class="rng">
             <div class="top"><label for="pack" data-i18n="pack"></label><output id="packOut" for="pack"></output></div>
-            <input type="range" id="pack" min="40" max="100" step="1" value="80">
+            <input type="range" id="pack" min="20" max="100" step="1" value="40">
           </div>
           <p class="hint" data-i18n="keepHint"></p>
           <label class="chk"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
-          <label class="chk"><input type="checkbox" id="knock"><span data-i18n="knock"></span></label>
+          <label class="chk"><input type="checkbox" id="knock" checked><span data-i18n="knock"></span></label>
           <span class="lab" id="densLab" data-i18n="densLab"></span>
           <div class="seg" role="group" aria-labelledby="densLab">
             <button class="btn" type="button" data-dens="light" aria-pressed="true" data-i18n="dLight"></button>
@@ -320,7 +320,7 @@ const $ = id => document.getElementById(id);
 const MAXPX = Infinity;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
-  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:false, dens:'light', keep:true, strength:20, pack:80,
+  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:true, dens:'light', keep:true, strength:50, pack:40,
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
   zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
@@ -462,14 +462,14 @@ function setKey(key, v) {
 // Ukuran sel preset dihitung dari ukuran gambar, supaya kerapatan titik terlihat sama di gambar kecil maupun besar.
 const PRE = {
   ultra:{f:0.0004, angle:45},
-  standar:{f:0.0005, angle:45},
+  standar:{f:0.000533, angle:45},
   retro:{f:0.0016, angle:30},
   kasar:{f:0.004, angle:45}
 };
 function presetVals(key) {
   const p = PRE[key], L = Math.max(S.w || 1000, S.h || 1000);
   const cell = clamp(Math.round(p.f * L * 4) / 4, 1.25, 16);
-  return { cell, minDot: clamp(Math.round(cell * 3) / 10, 0.3, 3), angle: p.angle };
+  return { cell, minDot: clamp(Math.round(cell * 2.5) / 10, 0.3, 3), angle: p.angle };
 }
 function syncPresets() {
   document.querySelectorAll('#presets [data-p]').forEach(b => {
