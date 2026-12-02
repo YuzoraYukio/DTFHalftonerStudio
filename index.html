@@ -488,7 +488,7 @@ function setKey(key, v) {
 const PRE = {
   ultra:{f:0.0004, angle:45},
   standar:{f:0.000533, angle:45},
-  retro:{f:0.000932, angle:45, mdf:2 / 7},
+  retro:{f:0.0016, angle:30},
   kasar:{f:0.004, angle:45}
 };
 function presetVals(key) {
@@ -501,7 +501,7 @@ function presetVals(key) {
     prev = cell;
     if (order[i] === key) break;
   }
-  return { cell, minDot: clamp(Math.round(cell * (PRE[key].mdf || 0.25) * 10) / 10, 0.3, 3), angle: PRE[key].angle };
+  return { cell, minDot: clamp(Math.round(cell * 2.5) / 10, 0.3, 3), angle: PRE[key].angle };
 }
 function syncPresets() {
   let hit = false;
@@ -529,16 +529,6 @@ bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); })
 document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('click', () => {
   const p = presetVals(b.dataset.p);
   setKey('cell', p.cell); setKey('minDot', p.minDot); setKey('angle', p.angle);
-  {
-    // Setiap preset adalah profil lengkap: semua pengaturan lain ikut diatur, supaya hasilnya selalu sama.
-    const retro = b.dataset.p === 'retro';
-    setKey('sat', 100); setKey('bri', 100); setKey('strength', 50); setKey('pack', retro ? 75 : 40);
-    setKey('holeSize', retro ? 45 : 25); setKey('holeTr', 100);
-    S.keep = true; $('keep').checked = true;
-    S.holes = false; S.pure = false; $('pure').checked = false;
-    S.knock = true; $('knock').checked = true;
-    syncStyle();
-  }
   syncPresets(); render(true);
 }));
 $('pure').addEventListener('change', e => { S.pure = e.target.checked; render(); });
