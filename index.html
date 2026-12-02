@@ -194,7 +194,7 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
         <div class="blk">
           <div class="rng">
             <div class="top"><label for="cell" data-i18n="cell"></label><output id="cellOut" for="cell"></output></div>
-            <input type="range" id="cell" min="2" max="16" step="1" value="3">
+            <input type="range" id="cell" min="1" max="16" step="0.25" value="2">
           </div>
           <div class="rng">
             <div class="top"><label for="minDot" data-i18n="minDot"></label><output id="minDotOut" for="minDot"></output></div>
@@ -218,7 +218,11 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           <label class="chk"><input type="checkbox" id="keep" checked><span data-i18n="keep"></span></label>
           <div class="rng">
             <div class="top"><label for="strength" data-i18n="strength"></label><output id="strengthOut" for="strength"></output></div>
-            <input type="range" id="strength" min="0" max="100" step="1" value="50">
+            <input type="range" id="strength" min="0" max="100" step="1" value="20">
+          </div>
+          <div class="rng">
+            <div class="top"><label for="pack" data-i18n="pack"></label><output id="packOut" for="pack"></output></div>
+            <input type="range" id="pack" min="40" max="100" step="1" value="80">
           </div>
           <p class="hint" data-i18n="keepHint"></p>
           <label class="chk"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
@@ -313,10 +317,10 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const MAXPX = 2000;
+const MAXPX = 4000;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
-  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:false, dens:'light', keep:true, strength:50,
+  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:false, dens:'light', keep:true, strength:20, pack:80,
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
   zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
@@ -348,7 +352,7 @@ const I18N = {
     fnSample:'Contoh desain bawaan. Unggah PNG-mu sendiri untuk menggantinya.', fnScaled:' (diperkecil ke {0} × {1} px)',
     info:'Hasil: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  skala {5}×',
     s3:'Ukuran cetak & unduh',
-    keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone',
+    keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone', pack:'Kepadatan titik (makin tinggi makin rapat)',
     keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
     sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
@@ -385,7 +389,7 @@ const I18N = {
     fnSample:'Built-in sample design. Upload your own PNG to replace it.', fnScaled:' (scaled down to {0} × {1} px)',
     info:'Output: {0} × {1} px  ·  {2} × {3} cm  ·  {4} DPI  ·  {5}× scale',
     s3:'Print size & download',
-    keep:'Keep colors & detail (recommended)', strength:'Halftone strength',
+    keep:'Keep colors & detail (recommended)', strength:'Halftone strength', pack:'Dot packing (higher = tighter)',
     keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
     sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
@@ -455,15 +459,21 @@ function bindRange(id, key, fmt, cb) {
 function setKey(key, v) {
   const r = R[key]; r.el.value = v; S[key] = parseFloat(r.el.value); r.out.textContent = r.fmt(S[key]);
 }
+// Ukuran sel preset dihitung dari ukuran gambar, supaya kerapatan titik terlihat sama di gambar kecil maupun besar.
 const PRE = {
-  ultra:{cell:2, minDot:0.5, angle:45},
-  standar:{cell:3, minDot:0.7, angle:45},
-  retro:{cell:7, minDot:1.2, angle:30},
-  kasar:{cell:12, minDot:2, angle:45}
+  ultra:{f:0.0004, angle:45},
+  standar:{f:0.0005, angle:45},
+  retro:{f:0.0016, angle:30},
+  kasar:{f:0.004, angle:45}
 };
+function presetVals(key) {
+  const p = PRE[key], L = Math.max(S.w || 1000, S.h || 1000);
+  const cell = clamp(Math.round(p.f * L * 4) / 4, 1.25, 16);
+  return { cell, minDot: clamp(Math.round(cell * 3) / 10, 0.3, 3), angle: p.angle };
+}
 function syncPresets() {
   document.querySelectorAll('#presets [data-p]').forEach(b => {
-    const p = PRE[b.dataset.p];
+    const p = presetVals(b.dataset.p);
     b.setAttribute('aria-pressed', String(p.cell === S.cell && Math.abs(p.minDot - S.minDot) < 0.05 && p.angle === S.angle));
   });
 }
@@ -474,17 +484,18 @@ bindRange('angle', 'angle', v => v + '°', onHalftone);
 bindRange('sat', 'sat', v => v + '%', onHalftone);
 bindRange('bri', 'bri', v => v + '%', onHalftone);
 bindRange('strength', 'strength', v => v + '%', onHalftone);
+bindRange('pack', 'pack', v => v + '%', onHalftone);
 bindRange('tol', 'tol', v => v + '%');
 bindRange('texInt', 'texInt', v => v + '%');
 bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); });
 
 document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('click', () => {
-  const p = PRE[b.dataset.p];
+  const p = presetVals(b.dataset.p);
   setKey('cell', p.cell); setKey('minDot', p.minDot); setKey('angle', p.angle);
   syncPresets(); render(true);
 }));
 $('pure').addEventListener('change', e => { S.pure = e.target.checked; render(); });
-$('keep').addEventListener('change', e => { S.keep = e.target.checked; $('strength').disabled = !S.keep; render(); });
+$('keep').addEventListener('change', e => { S.keep = e.target.checked; $('strength').disabled = $('pack').disabled = !S.keep; render(); });
 $('knock').addEventListener('change', e => { S.knock = e.target.checked; render(); });
 document.querySelectorAll('[data-dens]').forEach(b => b.addEventListener('click', () => {
   S.dens = b.dataset.dens;
@@ -553,7 +564,9 @@ function setSource(img, name, sample) {
   view.width = w; view.height = h;
   S.fn = sample ? null : { name, w, h, scaled: sc < 1 };
   updateFname();
-  S.outW = w; S.outH = h; showSize(); fit(); render(true);
+  S.outW = w; S.outH = h; showSize();
+  { const p = presetVals('standar'); setKey('cell', p.cell); setKey('minDot', p.minDot); setKey('angle', p.angle); syncPresets(); }
+  fit(); render(true);
 }
 function loadFile(f) {
   if (!f || !/^image\//.test(f.type)) { toast(t('eFile')); return; }
@@ -739,6 +752,7 @@ function halftone(src, out, scale) {
   const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
   for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
   const n = Math.ceil(Math.hypot(w, h) / cell / 2) + 2, cx = w / 2, cy = h / 2, dark = S.dens === 'dark';
+  let open = false, cnt = 0;
   for (let j = -n; j <= n; j++) {
     for (let i = -n; i <= n; i++) {
       const px = cx + i * cell * cs - j * cell * sn, py = cy + i * cell * sn + j * cell * cs;
@@ -760,24 +774,26 @@ function halftone(src, out, scale) {
       g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
       b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255, tone = dark ? 1 - lum : lum;
-      const cov = keep ? Math.pow(A, 0.8) * (1 - st * (1 - tone)) : A * tone;
+      const cov = keep ? Math.pow(A, 0.8) * (S.pack / 100) * (1 - st * (1 - tone)) : A * tone;
       let rad = maxR * Math.sqrt(cov);
       const dia = rad * 2;
       if (dia < minDot) { if (dia < minDot * 0.5) continue; rad = minDot / 2; }
       if (!keep && S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
-      o.fillStyle = keep ? '#000' : 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
-      if (shape === 0) { o.beginPath(); o.arc(px, py, rad, 0, 6.2832); o.fill(); }
+      if (keep) { if (!open) { o.fillStyle = '#000'; o.beginPath(); open = true; } }
+      else { o.fillStyle = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')'; o.beginPath(); }
+      if (shape === 0) { if (keep) o.moveTo(px + rad, py); o.arc(px, py, rad, 0, 6.2832); }
       else {
         const hs = (shape === 2 ? 1.025 : 0.8862) * rad, c2 = shape === 2 ? cD : cs, s2 = shape === 2 ? sD : sn;
-        o.beginPath();
         o.moveTo(px + hs * (s2 - c2), py - hs * (s2 + c2));
         o.lineTo(px + hs * (c2 + s2), py + hs * (s2 - c2));
         o.lineTo(px + hs * (c2 - s2), py + hs * (s2 + c2));
         o.lineTo(px - hs * (c2 + s2), py + hs * (c2 - s2));
-        o.closePath(); o.fill();
+        o.closePath();
       }
+      if (keep) { if (++cnt >= 4096) { o.fill(); open = false; cnt = 0; } } else o.fill();
     }
   }
+  if (open) o.fill();
   if (adjC) { o.globalCompositeOperation = 'source-in'; o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'source-over'; }
 }
 function blit() {
