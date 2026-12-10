@@ -97,6 +97,24 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
 .info{margin:0;font:500 12px var(--f-mono);color:var(--muted);min-height:1.4em}
 .status{margin:0;min-height:1.4em;font-size:13px;color:var(--accent);font-weight:600}
 
+details.blk>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:600}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid var(--line);border-radius:3px;font:500 13px var(--f-mono)}
+details.blk[open]>summary::before{content:"\2212"}
+.gang[hidden]{display:none!important}
+.gang{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.gbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--ink)}
+.gbar h2{margin:0;font:800 20px/1 var(--f-display);text-transform:uppercase}
+.gst{font:500 12.5px var(--f-mono);color:var(--muted)}
+.gbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,300px) minmax(0,1fr)}
+.gside{overflow:auto;display:grid;align-content:start;gap:12px;padding:14px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);background:var(--panel)}
+.gmain{overflow:auto;background:var(--bg);min-width:0}
+#gcv{display:block;touch-action:none;cursor:default}
+.gang .status{margin:0;padding:6px max(16px,env(safe-area-inset-left,0px));min-height:1.9em;border-top:1px solid var(--line)}
+@media (max-width:900px){
+  .gbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .gside{max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}
+}
 @media (max-width:900px){
   .app{grid-template-columns:minmax(0,1fr)}
   .viewer{order:-1;z-index:5;top:env(safe-area-inset-top,0px);padding-block:8px;background:var(--bg)}
@@ -172,6 +190,7 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           </div>
           <div class="row">
             <button class="btn sm" type="button" id="undo" data-i18n="undo" disabled></button>
+            <button class="btn sm" type="button" id="redo" data-i18n="redo" disabled></button>
             <button class="btn sm" type="button" id="reset" data-i18n="reset"></button>
           </div>
           <p class="hint" data-i18n="keys"></p>
@@ -192,9 +211,26 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
         </div>
 
         <div class="blk">
+          <span class="lab" id="scrLab" data-i18n="scrLab"></span>
+          <div class="seg" role="group" aria-labelledby="scrLab">
+            <button class="btn" type="button" data-screen="single" aria-pressed="true" data-i18n="scSingle"></button>
+            <button class="btn" type="button" data-screen="cmyk" aria-pressed="false" data-i18n="scCmyk"></button>
+          </div>
+          <p class="hint" id="cmykHint" data-i18n="cmykHint" hidden></p>
+        </div>
+
+        <div class="blk">
           <div class="rng">
             <div class="top"><label for="cell" data-i18n="cell"></label><output id="cellOut" for="cell"></output></div>
-            <input type="range" id="cell" min="1" max="16" step="0.25" value="2">
+            <input type="range" id="cell" min="1" max="16" step="0.05" value="2">
+          </div>
+          <label class="fld"><span data-i18n="lpiLab"></span><input type="number" id="lpi" inputmode="decimal" min="1" step="any"></label>
+          <p class="hint" data-i18n="lpiHint"></p>
+          <div class="chips" id="lpiChips">
+            <button class="btn sm" type="button" data-lpi="35">35 LPI</button>
+            <button class="btn sm" type="button" data-lpi="45">45 LPI</button>
+            <button class="btn sm" type="button" data-lpi="55">55 LPI</button>
+            <button class="btn sm" type="button" data-lpi="65">65 LPI</button>
           </div>
           <div class="rng">
             <div class="top"><label for="minDot" data-i18n="minDot"></label><output id="minDotOut" for="minDot"></output></div>
@@ -212,6 +248,29 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             <div class="top"><label for="bri" data-i18n="bri"></label><output id="briOut" for="bri"></output></div>
             <input type="range" id="bri" min="60" max="180" step="1" value="100">
           </div>
+          <details class="blk" id="colorBox">
+            <summary data-i18n="colLab"></summary>
+            <div class="rng">
+              <div class="top"><label for="temp" data-i18n="temp"></label><output id="tempOut" for="temp"></output></div>
+              <input type="range" id="temp" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="tint" data-i18n="tint"></label><output id="tintOut" for="tint"></output></div>
+              <input type="range" id="tint" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="vib" data-i18n="vib"></label><output id="vibOut" for="vib"></output></div>
+              <input type="range" id="vib" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="contrast" data-i18n="contr"></label><output id="contrastOut" for="contrast"></output></div>
+              <input type="range" id="contrast" min="-60" max="60" step="1" value="0">
+            </div>
+            <div class="row">
+              <button class="btn sm" type="button" id="colVivid" data-i18n="colVivid"></button>
+              <button class="btn sm" type="button" id="colReset" data-i18n="colReset"></button>
+            </div>
+          </details>
         </div>
 
         <div class="blk">
@@ -223,6 +282,10 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           <div class="rng">
             <div class="top"><label for="pack" data-i18n="pack"></label><output id="packOut" for="pack"></output></div>
             <input type="range" id="pack" min="20" max="100" step="1" value="40">
+          </div>
+          <div class="rng">
+            <div class="top"><label for="edge" data-i18n="edge"></label><output id="edgeOut" for="edge"></output></div>
+            <input type="range" id="edge" min="0" max="100" step="1" value="0">
           </div>
           <p class="hint" data-i18n="keepHint"></p>
           <span class="lab" id="styleLab" data-i18n="styleLab"></span>
@@ -242,7 +305,21 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             <p class="hint" data-i18n="holeHint"></p>
           </div>
           <label class="chk"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
-          <label class="chk"><input type="checkbox" id="knock" checked><span data-i18n="knock"></span></label>
+          <span class="lab" id="knLab" data-i18n="knLab"></span>
+          <div class="seg" role="group" aria-labelledby="knLab">
+            <button class="btn" type="button" data-kn="none" aria-pressed="false" data-i18n="knNone"></button>
+            <button class="btn" type="button" data-kn="black" aria-pressed="true" data-i18n="knBlack"></button>
+            <button class="btn" type="button" data-kn="white" aria-pressed="false" data-i18n="knWhite"></button>
+          </div>
+          <div class="rng">
+            <div class="top"><label for="kTol" data-i18n="kTol"></label><output id="kTolOut" for="kTol"></output></div>
+            <input type="range" id="kTol" min="1" max="40" step="1" value="8">
+          </div>
+          <div class="rng">
+            <div class="top"><label for="shrink" data-i18n="shrink"></label><output id="shrinkOut" for="shrink"></output></div>
+            <input type="range" id="shrink" min="0" max="6" step="1" value="0">
+          </div>
+          <p class="hint" data-i18n="knHint"></p>
           <span class="lab" id="densLab" data-i18n="densLab"></span>
           <div class="seg" role="group" aria-labelledby="densLab">
             <button class="btn" type="button" data-dens="light" aria-pressed="true" data-i18n="dLight"></button>
@@ -323,10 +400,74 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           <button class="btn" type="button" id="zfit" data-i18n="zfit"></button>
         </div>
       </div>
+      <div class="vbar">
+        <div class="grp">
+          <label class="chk"><input type="checkbox" id="sim"><span data-i18n="sim"></span></label>
+          <div class="rng" style="min-width:150px">
+            <div class="top"><label for="choke" data-i18n="choke"></label><output id="chokeOut" for="choke"></output></div>
+            <input type="range" id="choke" min="0" max="8" step="0.5" value="1">
+          </div>
+          <button class="btn" type="button" id="dlWhite" data-i18n="dlWhite"></button>
+        </div>
+        <div class="grp"><button class="btn" type="button" id="gangOpen" data-i18n="gangOpen"></button></div>
+      </div>
+      <p class="hint" data-i18n="whiteHint"></p>
       <p class="info" id="info"></p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </section>
   </div>
+</div>
+
+<div class="gang" id="gang" role="dialog" aria-modal="true" aria-labelledby="gTitle" hidden>
+  <div class="gbar">
+    <h2 id="gTitle" data-i18n="gTitle"></h2>
+    <span class="gst" id="gUsed"></span>
+    <div class="grp">
+      <label class="chk"><input type="checkbox" id="gMir"><span data-i18n="gMirrorExp"></span></label>
+      <button class="btn" type="button" id="gExpUsed" data-i18n="gExpUsed"></button>
+      <button class="btn primary" type="button" id="gExpFull" data-i18n="gExpFull"></button>
+      <button class="btn" type="button" id="gClose" data-i18n="gClose"></button>
+    </div>
+  </div>
+  <div class="gbody">
+    <div class="gside">
+      <div class="dims">
+        <label class="fld"><span data-i18n="gRollW"></span><input type="number" id="gRW" inputmode="decimal" min="10" max="200" step="any" value="58"></label>
+        <span class="x" aria-hidden="true">&times;</span>
+        <label class="fld"><span data-i18n="gRollL"></span><input type="number" id="gRL" inputmode="decimal" min="10" max="1000" step="any" value="300"></label>
+      </div>
+      <label class="fld"><span data-i18n="gDpi"></span><input type="number" id="gDpi" inputmode="numeric" min="72" max="1200" step="1" value="300"></label>
+      <button class="btn primary" type="button" id="gAddCur" data-i18n="gAddCur"></button>
+      <button class="btn" type="button" id="gAddPng" data-i18n="gAddPng"></button>
+      <input class="vh" type="file" id="gFile" accept="image/*" multiple>
+      <button class="btn" type="button" id="gAuto" data-i18n="gAuto"></button>
+      <div class="blk" id="gSel">
+        <span class="lab" data-i18n="gSel"></span>
+        <div class="dims">
+          <label class="fld"><span data-i18n="gW"></span><input type="number" id="gW" inputmode="decimal" min="0.5" step="any"></label>
+          <span class="x" aria-hidden="true">&times;</span>
+          <label class="fld"><span data-i18n="gH"></span><input type="number" id="gH" inputmode="decimal" min="0.5" step="any"></label>
+        </div>
+        <div class="seg">
+          <button class="btn sm" type="button" id="gDup" data-i18n="gDup"></button>
+          <button class="btn sm" type="button" id="gRot" data-i18n="gRot"></button>
+        </div>
+        <div class="seg">
+          <button class="btn sm" type="button" id="gMirX" data-i18n="gMirX"></button>
+          <button class="btn sm" type="button" id="gCen" data-i18n="gCen"></button>
+        </div>
+        <button class="btn sm" type="button" id="gDel" data-i18n="gDel"></button>
+      </div>
+      <div class="rng">
+        <div class="top"><label for="gZoom" data-i18n="gZoom"></label><output id="gZoomOut" for="gZoom"></output></div>
+        <input type="range" id="gZoom" min="2" max="30" step="0.5" value="6">
+      </div>
+      <button class="btn sm" type="button" id="gClear" data-i18n="gClear"></button>
+      <p class="hint" data-i18n="gHint"></p>
+    </div>
+    <div class="gmain" id="gmain"><canvas id="gcv" data-i18n-aria="gCanvas" aria-label="Pliego"></canvas></div>
+  </div>
+  <p class="status" id="gStatus" role="status" aria-live="polite"></p>
 </div>
 
 <script>
@@ -336,7 +477,7 @@ const $ = id => document.getElementById(id);
 const MAXPX = Infinity;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
-  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:true, dens:'light', keep:true, strength:50, pack:40, holes:false, holeSize:25, holeTr:100,
+  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knockMode:'black', kTol:8, shrink:0, temp:0, tint:0, vib:0, contrast:0, edge:0, screen:'single', choke:1, sim:false, under:null, redo:[], dens:'light', keep:true, strength:50, pack:40, holes:false, holeSize:25, holeTr:100,
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
   zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
@@ -371,10 +512,27 @@ const I18N = {
     keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone', pack:'Kepadatan titik (makin tinggi makin rapat)',
     styleLab:'Gaya titik:', stSolid:'Titik solid', stHoles:'Lubang transparan', holeSize:'Ukuran lubang (luas)', holeTr:'Transparansi lubang',
     holeHint:'Gambar tetap solid dan titik dilubangi. 100% berarti lubang tembus penuh; turunkan jika lubang ingin tetap sedikit berwarna.',
+    lpiLab:'LPI (garis per inci)', lpiHint:'Dihitung dari ukuran sel, DPI, dan ukuran cetak. Contoh: sel 4 px pada 300 DPI = 75 LPI. Ubah LPI untuk mengatur ukuran sel.',
     keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
     sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga. Tidak ada batas ukuran buatan, tetapi gambar yang sangat besar memakan banyak memori dan waktu.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
-    keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan.',
+    keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan, Ctrl+Y ulangi.',
+    redo:'Ulangi', scrLab:'Jenis trama:', scSingle:'Satu sudut', scCmyk:'CMYK (4 sudut)',
+    cmykHint:'Empat lempeng warna (C 15°, M 75°, Y 0°, K 45°) dalam satu gambar. Paling cocok untuk kaus terang. Pengaturan titik solid/lubang tidak berlaku.',
+    colLab:'Penyesuaian warna', temp:'Suhu (dingin ↔ hangat)', tint:'Tint (hijau ↔ magenta)', vib:'Vibrance (warna lemah lebih hidup)', contr:'Kontras',
+    colReset:'Atur ulang warna', colVivid:'Preset warna DTF hidup', edge:'Pertahankan garis & tepi',
+    knLab:'Knockout menurut warna kaus:', knNone:'Tidak ada', knBlack:'Kaus hitam', knWhite:'Kaus putih', kTol:'Toleransi knockout', shrink:'Kecilkan tepi (anti-halo)',
+    knHint:'Menghapus warna yang sama dengan kaus agar kaus terlihat. Mengecilkan tepi 1 px membantu mencegah garis halo.',
+    sim:'Simulasikan lapisan putih', choke:'Choke', dlWhite:'Unduh lapisan putih (choke)',
+    whiteHint:'Lapisan putih adalah siluet desain yang dikecilkan (choke) agar tinta putih tidak menyembul di tepi warna. Ukurannya mengikuti pengaturan ukuran cetak.',
+    gangOpen:'Pliego DTF (gang sheet)', gTitle:'Pliego DTF', gRollW:'Lebar gulungan (cm)', gRollL:'Panjang gulungan (cm)', gDpi:'Resolusi (DPI)',
+    gAddCur:'Tambah desain saat ini', gAddPng:'Tambah PNG lain', gAuto:'Susun otomatis (hemat gulungan)', gSel:'Desain terpilih', gW:'Lebar (cm)', gH:'Tinggi (cm)',
+    gDup:'Gandakan', gRot:'Putar 90°', gMirX:'Cermin X', gCen:'Tengah X', gDel:'Hapus', gClear:'Kosongkan pliego', gClear2:'Klik lagi untuk mengosongkan',
+    gMirrorExp:'Ekspor dalam bentuk cermin', gExpUsed:'Unduh panjang terpakai', gExpFull:'Unduh gulungan penuh', gClose:'Tutup', gZoom:'Zoom',
+    gUsed:'Terpakai {0} cm dari {1} cm  ·  {2} desain', gNone:'Belum ada desain. Tambahkan desain saat ini atau PNG lain.', gCanvas:'Pliego DTF',
+    gHint:'Seret desain untuk memindahkan, tarik kotak di sudut kanan bawah untuk mengubah ukuran. Tombol Delete menghapus desain terpilih.',
+    gBig:'Gambar terlalu besar untuk browser ini. Coba unduh panjang terpakai atau kecilkan DPI.', gOver:'Beberapa desain melewati panjang gulungan.',
+    gAdded:'Desain ditambahkan ({0} × {1} cm).', gFull:'Gulungan penuh sangat besar dan mungkin gagal di sebagian browser.',
     eLimit:'Ukuran dibatasi menjadi {0} × {1} px agar browser tidak kehabisan memori.',
     eFile:'Berkas harus berupa gambar (PNG disarankan).', eRead:'Gambar tidak dapat dibaca. Coba berkas PNG lain.',
     okReset:'Gambar dikembalikan ke versi awal.',
@@ -410,10 +568,27 @@ const I18N = {
     keep:'Keep colors & detail (recommended)', strength:'Halftone strength', pack:'Dot packing (higher = tighter)',
     styleLab:'Dot style:', stSolid:'Solid dots', stHoles:'Transparent holes', holeSize:'Hole size (area)', holeTr:'Hole transparency',
     holeHint:'The artwork stays solid and the dots are cut out of it. 100% makes the holes fully see-through; lower it to leave the holes slightly tinted.',
+    lpiLab:'LPI (lines per inch)', lpiHint:'Worked out from the cell size, DPI and print size. Example: a 4 px cell at 300 DPI = 75 LPI. Change LPI to set the cell size.',
     keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
     sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept. There is no built-in size limit, but very large images use a lot of memory and time.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
-    keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo.',
+    keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo, Ctrl+Y redo.',
+    redo:'Redo', scrLab:'Screen type:', scSingle:'Single angle', scCmyk:'CMYK (4 angles)',
+    cmykHint:'Four color plates (C 15°, M 75°, Y 0°, K 45°) in one image. Works best on light shirts. The solid/hole dot style does not apply.',
+    colLab:'Color adjustments', temp:'Temperature (cool ↔ warm)', tint:'Tint (green ↔ magenta)', vib:'Vibrance (lifts muted colors)', contr:'Contrast',
+    colReset:'Reset colors', colVivid:'Vivid DTF color preset', edge:'Keep lines & edges',
+    knLab:'Knockout by shirt color:', knNone:'None', knBlack:'Black shirt', knWhite:'White shirt', kTol:'Knockout tolerance', shrink:'Shrink edge (anti-halo)',
+    knHint:'Removes colors that match the shirt so the shirt shows through. Shrinking the edge by 1 px helps prevent a halo line.',
+    sim:'Simulate white underbase', choke:'Choke', dlWhite:'Download white underbase (choke)',
+    whiteHint:'The white underbase is the design silhouette shrunk (choked) so white ink does not peek out past the color edge. It follows the print size settings.',
+    gangOpen:'Gang sheet (DTF roll)', gTitle:'DTF gang sheet', gRollW:'Roll width (cm)', gRollL:'Roll length (cm)', gDpi:'Resolution (DPI)',
+    gAddCur:'Add current design', gAddPng:'Add other PNGs', gAuto:'Auto-arrange (save roll)', gSel:'Selected design', gW:'Width (cm)', gH:'Height (cm)',
+    gDup:'Duplicate', gRot:'Rotate 90°', gMirX:'Mirror X', gCen:'Center X', gDel:'Delete', gClear:'Clear sheet', gClear2:'Click again to clear',
+    gMirrorExp:'Export mirrored', gExpUsed:'Download used length', gExpFull:'Download full roll', gClose:'Close', gZoom:'Zoom',
+    gUsed:'Used {0} cm of {1} cm  ·  {2} designs', gNone:'No designs yet. Add the current design or other PNGs.', gCanvas:'DTF gang sheet',
+    gHint:'Drag a design to move it and drag the square at its bottom-right corner to resize. The Delete key removes the selected design.',
+    gBig:'The image is too large for this browser. Try downloading the used length or lowering the DPI.', gOver:'Some designs run past the roll length.',
+    gAdded:'Design added ({0} × {1} cm).', gFull:'A full roll is very large and may fail in some browsers.',
     eLimit:'Size limited to {0} × {1} px so the browser does not run out of memory.',
     eFile:'The file must be an image (PNG recommended).', eRead:'Could not read that image. Try another PNG.',
     okReset:'Image restored to its original version.',
@@ -456,15 +631,17 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
 
 /* ---------- Status & info ---------- */
 let toastT = 0;
-function toast(msg) {
-  const el = $('status'); el.textContent = msg;
+function toastBase(msg, target) {
+  const el = target || $('status'); el.textContent = msg;
   clearTimeout(toastT); toastT = setTimeout(() => { el.textContent = ''; }, 5000);
 }
+const toast = (m, tg) => toastBase(m, tg);
 function updateInfo() {
   if (!S.w) return;
   const nf = (v, d) => { const x = v.toFixed(d); return LANG === 'id' ? x.replace('.', ',') : x; };
   const cm = px => nf(px / S.dpi * 2.54, 1);
   $('info').textContent = t('info', S.outW, S.outH, cm(S.outW), cm(S.outH), S.dpi, nf(S.outW / S.w, 1));
+  if (document.activeElement !== $('lpi')) showLpi();
 }
 
 /* ---------- Kontrol slider ---------- */
@@ -483,7 +660,7 @@ function setKey(key, v) {
 const PRE = {
   ultra:{f:0.0004, angle:45},
   standar:{f:0.000533, angle:45},
-  retro:{f:0.0016, angle:30},
+  retro:{f:0.000932, angle:45, mdf:2 / 7},
   kasar:{f:0.004, angle:45}
 };
 function presetVals(key) {
@@ -496,7 +673,7 @@ function presetVals(key) {
     prev = cell;
     if (order[i] === key) break;
   }
-  return { cell, minDot: clamp(Math.round(cell * 2.5) / 10, 0.3, 3), angle: PRE[key].angle };
+  return { cell, minDot: clamp(Math.round(cell * (PRE[key].mdf || 0.25) * 10) / 10, 0.3, 3), angle: PRE[key].angle };
 }
 function syncPresets() {
   let hit = false;
@@ -517,6 +694,13 @@ bindRange('strength', 'strength', v => v + '%', onHalftone);
 bindRange('pack', 'pack', v => v + '%', onHalftone);
 bindRange('holeSize', 'holeSize', v => v + '%', onHalftone);
 bindRange('holeTr', 'holeTr', v => v + '%', onHalftone);
+const sg = v => (v > 0 ? '+' : '') + v;
+bindRange('temp', 'temp', sg, onHalftone); bindRange('tint', 'tint', sg, onHalftone);
+bindRange('vib', 'vib', sg, onHalftone); bindRange('contrast', 'contrast', sg, onHalftone);
+bindRange('edge', 'edge', v => v + '%', onHalftone);
+bindRange('kTol', 'kTol', v => v + '%', onHalftone);
+bindRange('shrink', 'shrink', v => v + ' px', onHalftone);
+bindRange('choke', 'choke', v => v + ' px', () => { if (S.sim) render(); });
 bindRange('tol', 'tol', v => v + '%');
 bindRange('texInt', 'texInt', v => v + '%');
 bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); });
@@ -524,17 +708,46 @@ bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); })
 document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('click', () => {
   const p = presetVals(b.dataset.p);
   setKey('cell', p.cell); setKey('minDot', p.minDot); setKey('angle', p.angle);
+  {
+    // Setiap preset adalah profil lengkap: semua pengaturan lain ikut diatur, supaya hasilnya selalu sama.
+    const retro = b.dataset.p === 'retro';
+    setKey('sat', 100); setKey('bri', 100); setKey('strength', 50); setKey('pack', retro ? 75 : 40);
+    setKey('holeSize', retro ? 45 : 25); setKey('holeTr', 100);
+    S.keep = true; $('keep').checked = true;
+    S.holes = false; S.pure = false; $('pure').checked = false;
+    setKey('temp', 0); setKey('tint', 0); setKey('vib', 0); setKey('contrast', 0); setKey('edge', 0);
+    setKey('kTol', 8); setKey('shrink', 0); S.knockMode = 'black'; syncKnock();
+    S.screen = 'single';
+    syncStyle();
+  }
   syncPresets(); render(true);
 }));
 $('pure').addEventListener('change', e => { S.pure = e.target.checked; render(); });
 function syncStyle() {
-  document.querySelectorAll('[data-dstyle]').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.dstyle === 'holes') === S.holes)); b.disabled = !S.keep; });
-  $('holeCtl').hidden = !(S.keep && S.holes);
-  $('strength').disabled = $('pack').disabled = !S.keep || S.holes;
+  const cm = S.screen === 'cmyk';
+  document.querySelectorAll('[data-screen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.screen === S.screen)));
+  $('cmykHint').hidden = !cm;
+  $('keep').disabled = cm;
+  document.querySelectorAll('[data-dstyle]').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.dstyle === 'holes') === S.holes)); b.disabled = !S.keep || cm; });
+  $('holeCtl').hidden = !(S.keep && S.holes && !cm);
+  $('strength').disabled = $('pack').disabled = !S.keep || S.holes || cm;
+  $('edge').disabled = !S.keep || cm;
+  $('angle').disabled = cm;
 }
+document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => { S.screen = b.dataset.screen; syncStyle(); render(true); }));
 $('keep').addEventListener('change', e => { S.keep = e.target.checked; syncStyle(); render(); });
 document.querySelectorAll('[data-dstyle]').forEach(b => b.addEventListener('click', () => { S.holes = b.dataset.dstyle === 'holes'; syncStyle(); render(); }));
-$('knock').addEventListener('change', e => { S.knock = e.target.checked; render(); });
+function syncKnock() {
+  document.querySelectorAll('[data-kn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kn === S.knockMode)));
+  $('kTol').disabled = S.knockMode === 'none';
+}
+document.querySelectorAll('[data-kn]').forEach(b => b.addEventListener('click', () => { S.knockMode = b.dataset.kn; syncKnock(); render(); }));
+$('colReset').addEventListener('click', () => {
+  ['temp', 'tint', 'vib', 'contrast'].forEach(k => setKey(k, 0)); setKey('sat', 100); setKey('bri', 100); syncPresets(); render(true);
+});
+$('colVivid').addEventListener('click', () => {
+  setKey('temp', 0); setKey('tint', 0); setKey('vib', 30); setKey('contrast', 12); setKey('sat', 112); setKey('bri', 100); syncPresets(); render(true);
+});
 document.querySelectorAll('[data-dens]').forEach(b => b.addEventListener('click', () => {
   S.dens = b.dataset.dens;
   document.querySelectorAll('[data-dens]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -571,17 +784,26 @@ $('brushPlus').addEventListener('click', () => { setKey('brush', Math.min(300, S
 syncBrush();
 
 /* ---------- Urungkan ---------- */
+// Jumlah langkah riwayat menyesuaikan ukuran gambar agar memori browser aman.
+const histMax = () => Math.max(1, Math.min(5, Math.floor(480e6 / (Math.max(1, S.w * S.h) * 4))));
+function syncHist() { $('undo').disabled = !S.undo.length; $('redo').disabled = !S.redo.length; }
 function pushUndo() {
   if (!S.work) return;
   S.undo.push(ctxOf(S.work).getImageData(0, 0, S.w, S.h));
-  if (S.undo.length > 5) S.undo.shift();
-  $('undo').disabled = false;
+  if (S.undo.length > histMax()) S.undo.shift();
+  S.redo = []; syncHist();
 }
 $('undo').addEventListener('click', () => {
   const im = S.undo.pop(); if (!im) return;
+  S.redo.push(ctxOf(S.work).getImageData(0, 0, S.w, S.h)); if (S.redo.length > histMax()) S.redo.shift();
   ctxOf(S.work).putImageData(im, 0, 0);
-  $('undo').disabled = S.undo.length === 0;
-  render(true);
+  syncHist(); render(true);
+});
+$('redo').addEventListener('click', () => {
+  const im = S.redo.pop(); if (!im) return;
+  S.undo.push(ctxOf(S.work).getImageData(0, 0, S.w, S.h));
+  ctxOf(S.work).putImageData(im, 0, 0);
+  syncHist(); render(true);
 });
 $('reset').addEventListener('click', () => {
   if (!S.orig) return;
@@ -597,8 +819,8 @@ function setSource(img, name, sample) {
   w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
   const c = mk(w, h); ctxOf(c).drawImage(img, 0, 0, w, h);
   const o = mk(w, h); ctxOf(o).drawImage(c, 0, 0);
-  S.work = c; S.orig = o; S.ht = mk(w, h); S.w = w; S.h = h; S.undo = []; S.name = name;
-  $('undo').disabled = true;
+  S.work = c; S.orig = o; S.ht = mk(w, h); S.w = w; S.h = h; S.undo = []; S.redo = []; S.name = name;
+  syncHist();
   view.width = w; view.height = h;
   S.fn = sample ? null : { name, w, h, scaled: sc < 1 };
   updateFname();
@@ -760,32 +982,127 @@ $('texBtn').addEventListener('click', () => {
   toast(t('okTex'));
 });
 
+/* ---------- Penyesuaian warna, knockout, dan erosi ---------- */
+function makeAdj() {
+  const sat = S.sat / 100, k = S.bri / 100, tp = S.temp * 0.6, tn = S.tint * 0.6, vb = S.vib / 100;
+  const cf = (259 * (S.contrast + 255)) / (255 * (259 - S.contrast));
+  const doT = tp !== 0 || tn !== 0, doV = vb !== 0, doC = S.contrast !== 0;
+  return (r, g, b, o) => {
+    if (doT) { r = clamp(r + tp, 0, 255); b = clamp(b - tp, 0, 255); g = clamp(g - tn, 0, 255); }
+    const gy = 0.299 * r + 0.587 * g + 0.114 * b;
+    let sv = sat;
+    if (doV) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); sv = sat * (1 + vb * (1 - (mx - mn) / 255)); }
+    r = gy + (r - gy) * sv; g = gy + (g - gy) * sv; b = gy + (b - gy) * sv;
+    r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+    g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+    b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+    if (doC) { r = clamp((r - 128) * cf + 128, 0, 255); g = clamp((g - 128) * cf + 128, 0, 255); b = clamp((b - 128) * cf + 128, 0, 255); }
+    o[0] = r; o[1] = g; o[2] = b;
+  };
+}
+// Erosi alfa (kernel plus) sebanyak n piksel pada Uint8Array a berukuran w*h.
+function erodeA(a, w, h, n) {
+  let b = new Uint8Array(w * h);
+  for (let it = 0; it < n; it++) {
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const i = row + x; let m = a[i];
+        if (m) {
+          if (x > 0 && a[i - 1] < m) m = a[i - 1];
+          if (x < w - 1 && a[i + 1] < m) m = a[i + 1];
+          if (y > 0 && a[i - w] < m) m = a[i - w];
+          if (y < h - 1 && a[i + w] < m) m = a[i + w];
+        }
+        b[i] = m;
+      }
+    }
+    const t = a; a = b; b = t;
+  }
+  return a;
+}
+// Hapus warna yang sama dengan kaus, lalu (opsional) kecilkan tepi siluet. Satuan "px" mengikuti ukuran cetak.
+function applyKnock(d, w, h, scale, withShrink) {
+  if (S.knockMode !== 'none') {
+    const thr = S.kTol / 100 * 255, black = S.knockMode === 'black', lim = black ? thr : 255 - thr;
+    for (let p = 0; p < d.length; p += 4) {
+      if (!d[p + 3]) continue;
+      const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+      if (black ? lum < lim : lum > lim) d[p + 3] = 0;
+    }
+  }
+  const n = withShrink ? Math.round(S.shrink * scale / ((S.outW / S.w) || 1)) : 0;
+  if (n > 0) {
+    let a = new Uint8Array(w * h);
+    for (let i = 0, p = 3; i < a.length; i++, p += 4) a[i] = d[p];
+    a = erodeA(a, w, h, n);
+    for (let i = 0, p = 3; i < a.length; i++, p += 4) d[p] = a[i];
+  }
+}
+// Lapisan putih: siluet desain (setelah knockout) yang dikecilkan sebesar choke.
+function underbaseCanvas(src, scale) {
+  const w = src.width, h = src.height, d = ctxOf(src).getImageData(0, 0, w, h).data;
+  applyKnock(d, w, h, scale, false);
+  let a = new Uint8Array(w * h);
+  for (let i = 0, p = 3; i < a.length; i++, p += 4) a[i] = d[p] > 127 ? 255 : 0;
+  const n = Math.round(S.choke * scale / ((S.outW / S.w) || 1));
+  if (n > 0) a = erodeA(a, w, h, n);
+  const c = mk(w, h), id = new ImageData(w, h), q = id.data;
+  for (let i = 0, p = 0; i < a.length; i++, p += 4) { if (a[i]) { q[p] = q[p + 1] = q[p + 2] = 255; q[p + 3] = 255; } }
+  c.getContext('2d').putImageData(id, 0, 0);
+  return c;
+}
+// Kotak batas siluet (untuk memangkas hasil warna dan lapisan putih secara sejajar).
+function silBox(src, scale) {
+  const w = src.width, h = src.height, d = ctxOf(src).getImageData(0, 0, w, h).data;
+  applyKnock(d, w, h, scale, true);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4 + 3;
+    for (let x = 0; x < w; x++) if (d[row + x * 4] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
 /* ---------- Mesin halftone ---------- */
 function halftone(src, out, scale) {
   const w = src.width, h = src.height, minDot = S.minDot * scale;
   const o = out.getContext('2d'); o.clearRect(0, 0, w, h);
   const d = ctxOf(src).getImageData(0, 0, w, h).data;
+  applyKnock(d, w, h, scale, true);
+  const adj = makeAdj(), tmp = [0, 0, 0];
+  if (S.screen === 'cmyk') { halftoneCMYK(d, w, h, scale, o, adj, tmp); return; }
   const cell = S.cell * scale, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
   const shape = S.shape === 'square' ? 1 : S.shape === 'diamond' ? 2 : 0, thD = th + Math.PI / 4, cD = Math.cos(thD), sD = Math.sin(thD);
-  const sat = S.sat / 100, k = S.bri / 100, maxR = cell * 0.7072, off = cell * 0.25;
+  const maxR = cell * 0.7072, off = cell * 0.25;
   const keep = S.keep, st = S.strength / 100, holes = keep && S.holes;
-  let adjC = null;
+  let adjC = null, edgeC = null;
   if (keep) {
     // Mode pertahankan warna: piksel asli (sudah disesuaikan) ditampilkan melalui topeng titik.
-    const ad = new ImageData(w, h), q = ad.data;
+    const ad = new ImageData(w, h), q = ad.data, needEdge = S.edge > 0, L = needEdge ? new Uint8Array(w * h) : null;
     for (let p = 0; p < d.length; p += 4) {
       const a = d[p + 3]; if (!a) continue;
-      let r = d[p], g = d[p + 1], b = d[p + 2];
-      const gy = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (S.knock && gy < 20) continue;
-      r = gy + (r - gy) * sat; g = gy + (g - gy) * sat; b = gy + (b - gy) * sat;
-      r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      adj(d[p], d[p + 1], d[p + 2], tmp);
+      let r = tmp[0], g = tmp[1], b = tmp[2];
       if (S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
       q[p] = r; q[p + 1] = g; q[p + 2] = b; q[p + 3] = a;
+      if (L) L[p >> 2] = 0.299 * r + 0.587 * g + 0.114 * b;
     }
     adjC = mk(w, h); adjC.getContext('2d').putImageData(ad, 0, 0);
+    if (needEdge) {
+      // Garis & tepi: deteksi tepi (Sobel) pada kecerahan; area tepi ditampilkan solid di atas pola titik.
+      const ed = new ImageData(w, h), e = ed.data, amt = S.edge / 100;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = y * w + x;
+          const gx = (L[i - w + 1] + 2 * L[i + 1] + L[i + w + 1]) - (L[i - w - 1] + 2 * L[i - 1] + L[i + w - 1]);
+          const gy = (L[i + w - 1] + 2 * L[i + w] + L[i + w + 1]) - (L[i - w - 1] + 2 * L[i - w] + L[i - w + 1]);
+          const sv = clamp((Math.abs(gx) + Math.abs(gy) - 60) / 180, 0, 1) * amt;
+          if (sv > 0) { const p = i * 4, a = q[p + 3]; if (a) { e[p] = q[p]; e[p + 1] = q[p + 1]; e[p + 2] = q[p + 2]; e[p + 3] = a * sv; } }
+        }
+      }
+      edgeC = mk(w, h); edgeC.getContext('2d').putImageData(ed, 0, 0);
+    }
   }
   const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
   for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
@@ -805,13 +1122,8 @@ function halftone(src, out, scale) {
       }
       if (sa < (keep ? 12 : 50)) continue;
       const A = keep ? Math.max(sa / 5 / 255, 0.75 * am / 255) : sa / 5 / 255;
-      let r = sr / sa, g = sg / sa, b = sb / sa;
-      if (!keep && S.knock && (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.08) continue;
-      const gy = 0.299 * r + 0.587 * g + 0.114 * b;
-      r = gy + (r - gy) * sat; g = gy + (g - gy) * sat; b = gy + (b - gy) * sat;
-      r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      adj(sr / sa, sg / sa, sb / sa, tmp);
+      let r = tmp[0], g = tmp[1], b = tmp[2];
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255, tone = dark ? 1 - lum : lum;
       const cov = keep ? Math.pow(A, 0.8) * (S.pack / 100) * (1 - st * (1 - tone)) : A * tone;
       let rad = holes ? cell * Math.sqrt(S.holeSize / 100 / Math.PI * Math.min(1, A)) : maxR * Math.sqrt(cov);
@@ -835,14 +1147,83 @@ function halftone(src, out, scale) {
   if (open) o.fill();
   if (holes) o.globalCompositeOperation = 'source-over';
   else if (adjC) { o.globalCompositeOperation = 'source-in'; o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'source-over'; }
+  if (edgeC) o.drawImage(edgeC, 0, 0);
+}
+// Trama CMYK: empat lempeng (C 15°, M 75°, Y 0°, K 45°) digabung dengan multiply di atas kertas putih, lalu putih diubah menjadi transparan.
+function halftoneCMYK(d, w, h, scale, o, adj, tmp) {
+  const cell = S.cell * scale, minDot = S.minDot * scale, maxR = cell * 0.7072, off = cell * 0.25;
+  const pc = mk(w, h), pg = pc.getContext('2d');
+  pg.fillStyle = '#fff'; pg.fillRect(0, 0, w, h);
+  pg.globalCompositeOperation = 'multiply';
+  const plates = [['#00AEEF', 15], ['#EC008C', 75], ['#FFF200', 0], ['#231F20', 45]];
+  const n = Math.ceil(Math.hypot(w, h) / cell / 2) + 2, cx = w / 2, cy = h / 2;
+  plates.forEach(([col, ang], pi) => {
+    const th = ang * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
+    for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
+    pg.fillStyle = col; let open = false, cnt = 0;
+    for (let j = -n; j <= n; j++) {
+      for (let i = -n; i <= n; i++) {
+        const px = cx + i * cell * cs - j * cell * sn, py = cy + i * cell * sn + j * cell * cs;
+        if (px < -cell || py < -cell || px > w + cell || py > h + cell) continue;
+        let sa = 0, sr = 0, sg = 0, sb = 0;
+        for (let q = 0; q < 5; q++) {
+          const x = Math.round(px + sxo[q]), y = Math.round(py + syo[q]);
+          if (x < 0 || y < 0 || x >= w || y >= h) continue;
+          const p = (y * w + x) * 4, a = d[p + 3];
+          sa += a; sr += d[p] * a; sg += d[p + 1] * a; sb += d[p + 2] * a;
+        }
+        if (sa < 12) continue;
+        const A = sa / 5 / 255;
+        adj(sr / sa, sg / sa, sb / sa, tmp);
+        const r = tmp[0] / 255, g = tmp[1] / 255, b = tmp[2] / 255, kk = 1 - Math.max(r, g, b);
+        let v;
+        if (pi === 3) v = kk;
+        else { const den = 1 - kk; if (den < 0.001) continue; v = ((pi === 0 ? r : pi === 1 ? g : b) * -1 + 1 - kk) / den; }
+        v = clamp(v, 0, 1);
+        let rad = maxR * Math.sqrt(v * A);
+        if (rad * 2 < minDot) { if (rad * 2 < minDot * 0.5) continue; rad = minDot / 2; }
+        if (!open) { pg.beginPath(); open = true; }
+        pg.moveTo(px + rad, py); pg.arc(px, py, rad, 0, 6.2832);
+        if (++cnt >= 4096) { pg.fill(); open = false; cnt = 0; }
+      }
+    }
+    if (open) pg.fill();
+  });
+  const id = pg.getImageData(0, 0, w, h), q = id.data;
+  for (let p = 0; p < q.length; p += 4) {
+    const m = Math.min(q[p], q[p + 1], q[p + 2]), ar = 255 - m;
+    if (ar < 3) { q[p] = q[p + 1] = q[p + 2] = q[p + 3] = 0; continue; }
+    const f = 255 / ar;
+    q[p] = clamp((q[p] - m) * f, 0, 255); q[p + 1] = clamp((q[p + 1] - m) * f, 0, 255); q[p + 2] = clamp((q[p + 2] - m) * f, 0, 255); q[p + 3] = ar;
+  }
+  o.putImageData(id, 0, 0);
 }
 function blit() {
   if (!S.ht) return;
   vctx.clearRect(0, 0, S.w, S.h);
+  if (S.sim && S.under && !S.showOrig) vctx.drawImage(S.under, 0, 0);
   vctx.drawImage(S.showOrig ? S.work : S.ht, 0, 0);
 }
 let rt = 0;
+function showLpi() {
+  if (!S.w || !S.outW) return;
+  const v = S.dpi / (S.cell * S.outW / S.w);
+  $('lpi').value = (Math.round(v * 10) / 10).toString();
+  document.querySelectorAll('#lpiChips [data-lpi]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(v - +b.dataset.lpi) < 0.6)));
+}
+document.querySelectorAll('#lpiChips [data-lpi]').forEach(b => b.addEventListener('click', () => {
+  $('lpi').value = b.dataset.lpi; $('lpi').dispatchEvent(new Event('input')); showLpi();
+}));
+$('lpi').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (!S.w || !(v > 0)) return;
+  setKey('cell', clamp(Math.round(S.dpi / v * S.w / S.outW * 20) / 20, 1, 16));
+  syncPresets(); render();
+});
+$('lpi').addEventListener('change', showLpi);
 function render(now) {
+  if (document.activeElement !== $('lpi')) showLpi();
   if (!S.work) return;
   clearTimeout(rt); $('busy').classList.add('on');
   rt = setTimeout(doRender, now ? 30 : 140);
@@ -850,7 +1231,9 @@ function render(now) {
 function doRender() {
   clearTimeout(rt);
   if (!S.work) return;
-  halftone(S.work, S.ht, 1); blit(); $('busy').classList.remove('on');
+  halftone(S.work, S.ht, 1);
+  S.under = S.sim ? underbaseCanvas(S.work, 1) : null;
+  blit(); $('busy').classList.remove('on');
 }
 
 /* ---------- Zoom & geser ---------- */
@@ -968,11 +1351,13 @@ async function pngWithDpi(blob, dpi) {
   out.set(buf.subarray(0, 33), 0); out.set(chunk, 33); out.set(buf.subarray(33), 54);
   return new Blob([out], { type: 'image/png' });
 }
-async function saveBlob(blob, filename, ow, oh) {
+async function saveBlob(blob, filename, ow, oh, dpi, tgt) {
+  dpi = dpi || S.dpi;
+  const toast = m => toastBase(m, tgt);
   let dl = null;
   try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (_) { dl = null; }
   if (dl) {
-    try { await dl.save({ filename, data: blob }); toast(t('okSaved', ow, oh, S.dpi)); }
+    try { await dl.save({ filename, data: blob }); toast(t('okSaved', ow, oh, dpi)); }
     catch (err) {
       const c = err && err.code;
       toast(c === 'declined' ? t('eDecl') : c === 'host_unavailable' ? t('eHost') : t('eSave', (err && err.message) || c || t('eUnk')));
@@ -981,7 +1366,7 @@ async function saveBlob(blob, filename, ow, oh) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast(t('okDl', ow, oh, S.dpi));
+  toast(t('okDl', ow, oh, dpi));
 }
 /* ---------- Ukuran cetak ---------- */
 const PAGES = { a4:[8.2677, 11.6929], a3:[11.6929, 16.5354] };
@@ -1003,6 +1388,7 @@ function syncSizeChips() {
 }
 function showSize() {
   if (!S.w) return;
+  showLpi();
   $('outW').value = toU(S.outW).toFixed(dec()); $('outH').value = toU(S.outH).toFixed(dec());
   updateInfo(); updateDlLabel(); syncSizeChips();
 }
@@ -1062,38 +1448,244 @@ function cropAlpha(c) {
   o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
   return o;
 }
-function buildExport() {
-  let out;
-  if (S.outW === S.w && S.outH === S.h) { doRender(); out = S.ht; }
-  else {
-    const src = mk(S.outW, S.outH), g = src.getContext('2d');
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(S.work, 0, 0, S.outW, S.outH);
-    out = mk(S.outW, S.outH);
-    halftone(src, out, S.outW / S.w);
-  }
-  return S.crop ? cropAlpha(out) : out;
+function cropTo(c, box) {
+  if (!box || (box.x === 0 && box.y === 0 && box.w === c.width && box.h === c.height)) return c;
+  const o = mk(box.w, box.h);
+  o.getContext('2d').drawImage(c, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+  return o;
 }
+// Bangun hasil ekspor: warna dan/atau lapisan putih, terpangkas sejajar bila "Pangkas" aktif.
+function buildParts(wantColor, wantWhite) {
+  let src, scale = S.outW / S.w;
+  if (S.outW === S.w && S.outH === S.h) src = S.work;
+  else {
+    src = mk(S.outW, S.outH);
+    const g = src.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(S.work, 0, 0, S.outW, S.outH);
+  }
+  const box = S.crop ? silBox(src, scale) : null;
+  const r = {};
+  if (wantColor) {
+    let out;
+    if (src === S.work) { doRender(); out = S.ht; }
+    else { out = mk(S.outW, S.outH); halftone(src, out, scale); }
+    r.color = cropTo(out, box);
+  }
+  if (wantWhite) r.white = cropTo(underbaseCanvas(src, scale), box);
+  return r;
+}
+const baseName = () => (S.name || 'desain').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'desain';
+const toPng = c => new Promise(res => c.toBlob(res, 'image/png'));
 
 $('dl').addEventListener('click', () => {
   if (!S.work) return;
   const btn = $('dl'); btn.disabled = true; btn.textContent = t('dlBusy');
   setTimeout(async () => {
     try {
-      const out = await buildExport();
-      const blob = await new Promise(res => out.toBlob(res, 'image/png'));
+      const out = buildParts(true, false).color;
+      const blob = await toPng(out);
       if (!blob) throw new Error(t('ePngMk'));
-      const base = (S.name || 'desain').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'desain';
-      await saveBlob(await pngWithDpi(blob, S.dpi), base + '-halftone-' + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
+      await saveBlob(await pngWithDpi(blob, S.dpi), baseName() + '-halftone-' + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
     } catch (err) { toast(t('ePng', err && err.message ? err.message : t('eTry'))); }
     btn.disabled = false; updateDlLabel();
   }, 30);
 });
+$('dlWhite').addEventListener('click', () => {
+  if (!S.work) return;
+  const btn = $('dlWhite'), lab = btn.textContent; btn.disabled = true; btn.textContent = t('dlBusy');
+  setTimeout(async () => {
+    try {
+      const out = buildParts(false, true).white;
+      const blob = await toPng(out);
+      if (!blob) throw new Error(t('ePngMk'));
+      await saveBlob(await pngWithDpi(blob, S.dpi), baseName() + '-white-underbase-' + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
+    } catch (err) { toast(t('ePng', err && err.message ? err.message : t('eTry'))); }
+    btn.disabled = false; btn.textContent = t('dlWhite');
+  }, 30);
+});
+$('sim').addEventListener('change', () => { S.sim = $('sim').checked; doRender(); });
+
+/* ---------- Lembar gang (gang sheet) ---------- */
+const G = { items: [], sel: -1, zoom: 6, rw: 58, rl: 300, dpi: 300, drag: null, open: false, last: null };
+const gcv = $('gcv'), gx = gcv.getContext('2d'), GM = 0.5, GAP = 0.5;
+const gNum = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : d; };
+const gSay = m => toast(m, $('gStatus'));
+const gUsedLen = () => G.items.reduce((m, it) => Math.max(m, it.y + it.h), 0) + (G.items.length ? GM : 0);
+function gSyncDims() { G.rw = Math.min(200, gNum('gRW', 58)); G.rl = Math.min(1000, gNum('gRL', 300)); G.dpi = Math.round(Math.min(1200, Math.max(72, gNum('gDpi', 300)))); }
+function gSel() { return G.items[G.sel] || null; }
+function gSyncSel() {
+  const it = gSel(); $('gSel').style.display = it ? '' : 'none';
+  if (it) { $('gW').value = it.w.toFixed(2); $('gH').value = it.h.toFixed(2); }
+}
+function gUpdate() {
+  if (!G.open) return;
+  gSyncDims();
+  const z = G.zoom, w = Math.round(G.rw * z), h = Math.round(G.rl * z);
+  gcv.width = w; gcv.height = h; gcv.style.width = w + 'px'; gcv.style.height = h + 'px';
+  const cs = getComputedStyle(document.documentElement);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  gx.fillStyle = dark ? '#1b1d22' : '#f1f2f4'; gx.fillRect(0, 0, w, h);
+  gx.strokeStyle = dark ? '#2b2e35' : '#d7dae0'; gx.lineWidth = 1; gx.beginPath();
+  for (let c = 10; c < G.rw; c += 10) { gx.moveTo(Math.round(c * z) + .5, 0); gx.lineTo(Math.round(c * z) + .5, h); }
+  for (let c = 10; c < G.rl; c += 10) { gx.moveTo(0, Math.round(c * z) + .5); gx.lineTo(w, Math.round(c * z) + .5); }
+  gx.stroke();
+  gx.fillStyle = dark ? '#8b909a' : '#6b7080'; gx.font = '11px system-ui,sans-serif';
+  for (let c = 10; c < G.rl; c += 10) gx.fillText(c + ' cm', 3, c * z - 3);
+  const used = gUsedLen();
+  if (used > 0) { gx.strokeStyle = '#e5484d'; gx.setLineDash([6, 4]); gx.beginPath(); gx.moveTo(0, used * z); gx.lineTo(w, used * z); gx.stroke(); gx.setLineDash([]); }
+  G.items.forEach((it, i) => {
+    const dw = it.w * z, dh = it.h * z, cx = it.x * z + dw / 2, cy = it.y * z + dh / 2;
+    gx.save(); gx.translate(cx, cy); gx.scale(it.mir ? -1 : 1, 1); if (it.rot) gx.rotate(Math.PI / 2);
+    gx.fillStyle = dark ? '#ffffff14' : '#00000010';
+    const pw = it.rot ? dh : dw, ph = it.rot ? dw : dh;
+    gx.fillRect(-pw / 2, -ph / 2, pw, ph); gx.drawImage(it.thumb, -pw / 2, -ph / 2, pw, ph); gx.restore();
+    gx.lineWidth = i === G.sel ? 2 : 1; gx.strokeStyle = i === G.sel ? '#3b82f6' : (dark ? '#ffffff40' : '#00000040');
+    gx.strokeRect(it.x * z + .5, it.y * z + .5, dw, dh);
+    if (i === G.sel) { gx.fillStyle = '#3b82f6'; gx.fillRect(it.x * z + dw - 5, it.y * z + dh - 5, 10, 10); }
+  });
+  $('gZoomOut').textContent = z + ' px/cm';
+  $('gUsed').textContent = G.items.length ? t('gUsed', used.toFixed(1), G.rl, G.items.length) : t('gNone');
+  $('gExpUsed').disabled = $('gExpFull').disabled = !G.items.length;
+  gSyncSel();
+  if (used > G.rl) gSay(t('gOver'));
+}
+function gFree(x, y, w, h, skip) {
+  if (x < GM - 1e-6 || x + w > G.rw - GM + 1e-6) return false;
+  return !G.items.some((o, i) => i !== skip && x < o.x + o.w + GAP && x + w + GAP > o.x && y < o.y + o.h + GAP && y + h + GAP > o.y);
+}
+function gPlace(it) {
+  for (let y = GM; y < 5000; y += 0.5) for (let x = GM; x + it.w <= G.rw - GM + 1e-6; x += 0.5) if (gFree(x, y, it.w, it.h, -1)) { it.x = x; it.y = y; return; }
+  it.x = GM; it.y = gUsedLen() + GAP;
+}
+function gMkThumb(c) {
+  const m = Math.min(1, 900 / Math.max(c.width, c.height)), t2 = mk(Math.max(1, Math.round(c.width * m)), Math.max(1, Math.round(c.height * m)));
+  const g = t2.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, t2.width, t2.height); return t2;
+}
+function gAdd(blob, c, dpi) {
+  const w = c.width / dpi * 2.54, h = c.height / dpi * 2.54;
+  const it = { blob, thumb: gMkThumb(c), w, h, ar: c.width / c.height, rot: 0, mir: false, x: 0, y: 0, iw: c.width, ih: c.height };
+  if (w > G.rw - 2 * GM) { it.w = G.rw - 2 * GM; it.h = it.w / it.ar; }
+  gPlace(it); G.items.push(it); G.sel = G.items.length - 1;
+  gSay(t('gAdded', it.w.toFixed(1), it.h.toFixed(1)));
+  gUpdate();
+}
+function gOpen() {
+  G.open = true; G.last = document.activeElement; $('gang').hidden = false; document.body.style.overflow = 'hidden';
+  gUpdate(); $('gClose').focus();
+}
+function gShut() { G.open = false; $('gang').hidden = true; document.body.style.overflow = ''; if (G.last && G.last.focus) G.last.focus(); }
+$('gangOpen').addEventListener('click', gOpen);
+$('gClose').addEventListener('click', gShut);
+['gRW', 'gRL', 'gDpi'].forEach(id => $(id).addEventListener('change', gUpdate));
+$('gZoom').addEventListener('input', () => { G.zoom = parseFloat($('gZoom').value) || 6; gUpdate(); });
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(gUpdate, 0)));
+$('gAddCur').addEventListener('click', async () => {
+  if (!S.work) return;
+  gSay('…');
+  try {
+    const out = buildParts(true, false).color, blob = await toPng(out);
+    if (!blob) throw new Error(t('ePngMk'));
+    gSyncDims(); gAdd(blob, out, S.dpi);
+  } catch (err) { gSay(t('ePng', err && err.message ? err.message : t('eTry'))); }
+});
+$('gAddPng').addEventListener('click', () => $('gFile').click());
+$('gFile').addEventListener('change', async e => {
+  gSyncDims();
+  for (const f of Array.from(e.target.files || [])) {
+    try {
+      const bm = await createImageBitmap(f), c = mk(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0);
+      gAdd(f, c, G.dpi);
+    } catch (err) { gSay(t('ePng', (err && err.message) || t('eTry'))); }
+  }
+  e.target.value = '';
+});
+$('gAuto').addEventListener('click', () => {
+  gSyncDims();
+  const order = G.items.map((it, i) => i).sort((a, b) => G.items[b].h - G.items[a].h);
+  let x = GM, y = GM, rowH = 0;
+  order.forEach(i => {
+    const it = G.items[i];
+    if (x + it.w > G.rw - GM + 1e-6 && x > GM) { x = GM; y += rowH + GAP; rowH = 0; }
+    it.x = x; it.y = y; x += it.w + GAP; rowH = Math.max(rowH, it.h);
+  });
+  gUpdate();
+});
+$('gW').addEventListener('change', () => { const it = gSel(); if (!it) return; const v = parseFloat($('gW').value); if (v > 0) { it.w = v; it.h = v / (it.rot ? 1 / it.ar : it.ar); gUpdate(); } });
+$('gH').addEventListener('change', () => { const it = gSel(); if (!it) return; const v = parseFloat($('gH').value); if (v > 0) { it.h = v; it.w = v * (it.rot ? 1 / it.ar : it.ar); gUpdate(); } });
+$('gDup').addEventListener('click', () => { const it = gSel(); if (!it) return; const n = Object.assign({}, it); gPlace(n); G.items.push(n); G.sel = G.items.length - 1; gUpdate(); });
+$('gRot').addEventListener('click', () => { const it = gSel(); if (!it) return; it.rot ^= 1; const w = it.w; it.w = it.h; it.h = w; gUpdate(); });
+$('gMirX').addEventListener('click', () => { const it = gSel(); if (it) { it.mir = !it.mir; gUpdate(); } });
+$('gCen').addEventListener('click', () => { const it = gSel(); if (it) { it.x = (G.rw - it.w) / 2; gUpdate(); } });
+$('gDel').addEventListener('click', () => { if (G.sel >= 0) { G.items.splice(G.sel, 1); G.sel = -1; gUpdate(); } });
+$('gClear').addEventListener('click', () => { G.items = []; G.sel = -1; gUpdate(); });
+function gPt(e) {
+  const r = gcv.getBoundingClientRect(), k = gcv.width / r.width / G.zoom;
+  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k };
+}
+gcv.addEventListener('pointerdown', e => {
+  const p = gPt(e); let hit = -1, mode = 'move';
+  const sel = gSel(), hr = 9 * p.k;
+  if (sel && Math.abs(p.x - (sel.x + sel.w)) < hr && Math.abs(p.y - (sel.y + sel.h)) < hr) { hit = G.sel; mode = 'size'; }
+  else for (let i = G.items.length - 1; i >= 0; i--) { const it = G.items[i]; if (p.x >= it.x && p.x <= it.x + it.w && p.y >= it.y && p.y <= it.y + it.h) { hit = i; break; } }
+  G.sel = hit;
+  if (hit >= 0) { const it = G.items[hit]; G.drag = { mode, dx: p.x - it.x, dy: p.y - it.y }; gcv.setPointerCapture(e.pointerId); }
+  gUpdate();
+});
+gcv.addEventListener('pointermove', e => {
+  const it = gSel(); if (!G.drag || !it) return;
+  const p = gPt(e);
+  if (G.drag.mode === 'move') { it.x = Math.max(0, Math.min(G.rw - it.w, p.x - G.drag.dx)); it.y = Math.max(0, p.y - G.drag.dy); }
+  else { const asp = it.w / it.h; it.w = Math.max(0.5, Math.min(G.rw - it.x, p.x - it.x)); it.h = it.w / asp; }
+  gUpdate();
+});
+['pointerup', 'pointercancel'].forEach(n => gcv.addEventListener(n, () => { G.drag = null; }));
+document.addEventListener('keydown', e => {
+  if (!G.open) return;
+  if (e.key === 'Escape') { e.preventDefault(); gShut(); return; }
+  const tg = e.target, tag = tg && tg.tagName;
+  if (tag === 'INPUT' && (tg.type === 'number' || tg.type === 'text')) return;
+  const it = gSel(); if (!it) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('gDel').click(); }
+  else if (e.key.startsWith('Arrow')) {
+    e.preventDefault(); const st = e.shiftKey ? 1 : 0.1;
+    if (e.key === 'ArrowLeft') it.x = Math.max(0, it.x - st); else if (e.key === 'ArrowRight') it.x = Math.min(G.rw - it.w, it.x + st);
+    else if (e.key === 'ArrowUp') it.y = Math.max(0, it.y - st); else it.y += st;
+    gUpdate();
+  }
+});
+async function gExport(full) {
+  gSyncDims();
+  const len = full ? G.rl : Math.ceil(gUsedLen() * 10) / 10, dpi = G.dpi;
+  const pw = Math.round(G.rw / 2.54 * dpi), ph = Math.round(len / 2.54 * dpi);
+  if (full && pw * ph > 120e6) gSay(t('gFull'));
+  if (pw * ph > 268e6 || ph > 32000) { gSay(t('gBig')); return; }
+  const btns = [$('gExpUsed'), $('gExpFull')]; btns.forEach(b => b.disabled = true); gSay(t('dlBusy'));
+  try {
+    const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+    const g = c.getContext('2d'); if (!g) throw new Error(t('gBig'));
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    if ($('gMir').checked) { g.translate(pw, 0); g.scale(-1, 1); }
+    const k = dpi / 2.54;
+    for (const it of G.items) {
+      const bm = await createImageBitmap(it.blob), dw = it.w * k, dh = it.h * k;
+      g.save(); g.translate(it.x * k + dw / 2, it.y * k + dh / 2); g.scale(it.mir ? -1 : 1, 1); if (it.rot) g.rotate(Math.PI / 2);
+      g.drawImage(bm, -(it.rot ? dh : dw) / 2, -(it.rot ? dw : dh) / 2, it.rot ? dh : dw, it.rot ? dw : dh); g.restore();
+      if (bm.close) bm.close();
+    }
+    const blob = await toPng(c); if (!blob) throw new Error(t('gBig'));
+    await saveBlob(await pngWithDpi(blob, dpi), 'gangsheet-' + G.rw + 'x' + len + 'cm-' + dpi + 'dpi.png', pw, ph, dpi, $('gStatus'));
+  } catch (err) { gSay(err && err.message ? err.message : t('gBig')); }
+  btns.forEach(b => b.disabled = !G.items.length);
+}
+$('gExpUsed').addEventListener('click', () => gExport(false));
+$('gExpFull').addEventListener('click', () => gExport(true));
 
 /* ---------- Pintasan keyboard ---------- */
 document.addEventListener('keydown', e => {
   const tg = e.target, tag = tg && tg.tagName;
   if (tag === 'SELECT' || (tag === 'INPUT' && (tg.type === 'number' || tg.type === 'text'))) return;
+  if (G.open) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); if (!$('redo').disabled) $('redo').click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!$('undo').disabled) $('undo').click(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -1105,7 +1697,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Mulai ---------- */
-syncStyle();
+syncStyle(); syncKnock();
 applyLang();
 syncPresets();
 setSource(makeSample(), 'contoh', true);
