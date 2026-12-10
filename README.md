@@ -16,20 +16,21 @@ A browser-based, print-focused halftone editor for preparing artwork for direct-
 - Choose Ultra Fine, Standard, Retro, or Coarse presets
 - Adjust cell size, minimum dot size, screen angle, saturation, and brightness/contrast
 - Use Keep Colors mode or classic density-based halftoning
-- Configure Pure Color and light/dark density behavior
-- Render round, square, or diamond dots, or **Transparent holes** (artwork with cut-out holes, adjustable hole size and transparency)
-- **CMYK screening**: four separate plates (C 15°, M 75°, Y 0°, K 45°) merged into one transparent PNG, best for light shirts
-- **Colour adjustments**: temperature, tint, vibrance, contrast, one-click "Vivid"
-- **Line & edge preservation** (Sobel edge detection) so outlines and text stay crisp on top of the dots
-- **Knockout by shirt colour**: remove black *or* white with an adjustable tolerance, plus an edge shrink (anti-halo)
-- **White underbase** layer with adjustable choke, live preview simulation, and separate PNG download
-- **Gang sheet editor** for DTF rolls (default 58 × 300 cm at 300 DPI): add designs, drag, resize, duplicate, rotate, mirror, auto-arrange, mirrored export, and download the used length or the full roll
-- **LPI** field and quick chips (35/45/55/65) tied to cell size, DPI, and print size
-- Undo and **Redo** (Ctrl+Z / Ctrl+Y) with a memory-aware history depth
+- Configure Pure Color, knockout-black, and light/dark density behavior
+- Render round, square, or diamond dots
 - Preview on transparent, preset, or custom shirt colors
 - Set print dimensions in pixels, centimeters, or inches
 - Export a transparent PNG with 72–1200 DPI metadata
 - Use the interface in Indonesian or English
+
+## Print-production tools
+
+- Screen set in LPI (20–45), calculated from the output size and DPI
+- Round, square, diamond, ellipse and line dot shapes
+- Black point, white point and gamma levels
+- Removal of any chosen color with adjustable tolerance
+- Hard edges (no semi-transparent pixels) and small-speck cleanup
+- Separate white base PNG with 0, 1 or 2 px choke
 
 ## Quick start
 
@@ -100,10 +101,10 @@ Use **Undo** to restore the previous preparation edit, or **Restore Original** t
 
 - **Ultra Fine**: dense, fine dots
 - **Standard**: general-purpose starting settings
-- **Retro**: large solid dots (cell 7, minimum dot 2.0, pack 75%, 45° screen)
+- **Retro**: larger dots with a 30-degree screen angle
 - **Coarse**: large, widely spaced dots
 
-Presets are full profiles: they set every halftone control (cell, minimum dot, angle, saturation, brightness, keep-colours, strength, packing, dot style, holes, pure colour, knockout) and reset the new colour, edge, shrink, and screen-type controls. Cell sizes scale with the source dimensions so density stays consistent across image sizes. The default is **Standard** (cell 4, minimum dot 1.0, 45°, 100% / 100%, keep colours on, strength 50%, packing 40%, black knockout on).
+Preset cell sizes are calculated relative to the source dimensions so the dot density remains consistent across different image sizes.
 
 ### Pattern controls
 
@@ -131,28 +132,7 @@ When disabled, the app switches to classic density behavior, where dot size foll
 Additional controls:
 
 - **Pure Color**: prevents colors from becoming unnecessarily muted
-- **Knockout (shirt colour)**: None / Black / White, with a tolerance slider; **Edge shrink** erodes the silhouette by a few pixels to avoid halos
-- **Screen type**: Single angle or CMYK (4 angles). CMYK disables keep-colours, dot style, strength, packing, edge and angle controls
-- **Colour adjustments**: temperature, tint, vibrance, contrast; **Vivid** applies a quick punchy profile
-- **Line & edge preservation**: 0–100%, draws detected edges solid over the dot mask
-- **LPI**: lines per inch = DPI / (cell size × scale). Type an LPI to set the cell size, or use the 35 / 45 / 55 / 65 chips
-- **Dot style**: Solid dots or Transparent holes (hole size, hole transparency)
-
-## White underbase
-
-Turn on **Simulate white underbase** to preview the white layer under the colour layer on any shirt colour. **Choke** shrinks the white silhouette so no white ink shows past the colour edge. **Download white underbase** exports the white layer as a PNG at the selected print size and DPI. When **Trim transparent edges** is on, the colour and white files are trimmed to the same box, so they register exactly.
-
-## Gang sheet
-
-Open **DTF gang sheet** to lay out several designs on one roll:
-
-1. Set roll width, roll length, and DPI (default 58 × 300 cm, 300 DPI).
-2. **Add current design** (uses the current halftone and print size) or **Add other PNG** (several files at once).
-3. Drag to move; drag the square at the bottom-right corner to resize. Arrow keys nudge (Shift = 1 cm), Delete removes.
-4. Use Duplicate, Rotate 90°, Mirror X, Center X, or **Auto-arrange** (shelf packing).
-5. Optionally tick **Export mirrored**, then download the **used length** or the **full roll**.
-
-A full 58 × 300 cm roll at 300 DPI is about 242 megapixels and may fail in some browsers; the used-length export is the safer choice.
+- **Remove pure black (Knockout)**: excludes near-black pixels
 
 ## Preview
 
@@ -172,8 +152,6 @@ The preview stage supports:
 - `[` / `]`: decrease/increase eraser size
 - `0`: fit and center the preview
 - `Ctrl+Z`: undo the latest preparation edit
-- `Ctrl+Y` or `Ctrl+Shift+Z`: redo
-- In the gang sheet: arrows nudge, `Delete` removes, `Esc` closes
 
 ## Print size and export
 
