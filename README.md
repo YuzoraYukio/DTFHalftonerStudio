@@ -16,21 +16,26 @@ A browser-based, print-focused halftone editor for preparing artwork for direct-
 - Choose Ultra Fine, Standard, Retro, or Coarse presets
 - Adjust cell size, minimum dot size, screen angle, saturation, and brightness/contrast
 - Use Keep Colors mode or classic density-based halftoning
-- Configure Pure Color, knockout-black, and light/dark density behavior
-- Render round, square, or diamond dots
+- Configure Pure Color and light/dark density behavior
+- Render round, square, or diamond dots, or **Transparent holes** (artwork with cut-out holes, adjustable hole size and transparency)
+- **CMYK screening**: four separate plates (C 15°, M 75°, Y 0°, K 45°) merged into one transparent PNG, best for light shirts
+- **Colour adjustments**: temperature, tint, vibrance, contrast, one-click "Vivid"
+- **Line & edge preservation** (Sobel edge detection) so outlines and text stay crisp on top of the dots
+- **Knockout by shirt colour**: remove black *or* white with an adjustable tolerance, plus an edge shrink (anti-halo)
+- **White underbase** layer with adjustable choke, live preview simulation, and separate PNG download
+- **Gang sheet editor** for DTF rolls (default 58 × 300 cm at 300 DPI): add designs, drag, resize, duplicate, rotate, mirror, auto-arrange, mirrored export, and download the used length or the full roll
+- **LPI** field and quick chips (35/45/55/65) tied to cell size, DPI, and print size
+- **Colour separation for manual screen printing (sablon)**: spot-colour films (2–8 colours, editable palette, trapping) or four CMYK halftone films; one black film per colour, optional mirror, registration marks + label, white or transparent background, per-film download or everything as a ZIP
+- **Basic / Advanced mode** that hides technical controls for quick work
+- **Colour-removal modes** (pure colour / standard / deep shadows) with an adjustable reach
+- **Sharpening** (off / light / medium) and **Glue protection** (crisp alpha, removes stray specks)
+- **Before/after compare** slider and a **front/back shirt mockup** with real-size placement
+- DPI chips (150 / 300 / 600) and an A3+ size chip
+- Undo and **Redo** (Ctrl+Z / Ctrl+Y) with a memory-aware history depth
 - Preview on transparent, preset, or custom shirt colors
 - Set print dimensions in pixels, centimeters, or inches
 - Export a transparent PNG with 72–1200 DPI metadata
 - Use the interface in Indonesian or English
-
-## Print-production tools
-
-- Screen set in LPI (20–45), calculated from the output size and DPI
-- Round, square, diamond, ellipse and line dot shapes
-- Black point, white point and gamma levels
-- Removal of any chosen color with adjustable tolerance
-- Hard edges (no semi-transparent pixels) and small-speck cleanup
-- Separate white base PNG with 0, 1 or 2 px choke
 
 ## Quick start
 
@@ -101,10 +106,10 @@ Use **Undo** to restore the previous preparation edit, or **Restore Original** t
 
 - **Ultra Fine**: dense, fine dots
 - **Standard**: general-purpose starting settings
-- **Retro**: larger dots with a 30-degree screen angle
+- **Retro**: large solid dots (cell 7, minimum dot 2.0, pack 75%, 45° screen)
 - **Coarse**: large, widely spaced dots
 
-Preset cell sizes are calculated relative to the source dimensions so the dot density remains consistent across different image sizes.
+Presets are full profiles: they set every halftone control (cell, minimum dot, angle, saturation, brightness, keep-colours, strength, packing, dot style, holes, pure colour, knockout) and reset the new colour, edge, shrink, and screen-type controls. Cell sizes scale with the source dimensions so density stays consistent across image sizes. The default is **Standard** (cell 4, minimum dot 1.0, 45°, 100% / 100%, keep colours on, strength 50%, packing 40%, black knockout on).
 
 ### Pattern controls
 
@@ -132,7 +137,45 @@ When disabled, the app switches to classic density behavior, where dot size foll
 Additional controls:
 
 - **Pure Color**: prevents colors from becoming unnecessarily muted
-- **Remove pure black (Knockout)**: excludes near-black pixels
+- **Knockout (shirt colour)**: None / Black / White, with a tolerance slider; **Edge shrink** erodes the silhouette by a few pixels to avoid halos
+- **Screen type**: Single angle or CMYK (4 angles). CMYK disables keep-colours, dot style, strength, packing, edge and angle controls
+- **Colour adjustments**: temperature, tint, vibrance, contrast; **Vivid** applies a quick punchy profile
+- **Line & edge preservation**: 0–100%, draws detected edges solid over the dot mask
+- **LPI**: lines per inch = DPI / (cell size × scale). Type an LPI to set the cell size, or use the 35 / 45 / 55 / 65 chips
+- **Basic / Advanced**: Basic keeps presets, cell size, saturation, brightness, keep-colours, knockout, sharpening and shirt colour; Advanced shows everything. The choice is remembered.
+- **Colour-removal mode**: *Pure colour* removes only (near-)exact black or white; *Standard* removes within the reach slider; *Deep shadows* also fades dark (or light) shadows beyond the reach for a softer shirt blend
+- **Sharpening**: unsharp mask before the halftone (light / medium). It improves apparent edge crispness but cannot add detail
+- **Glue protection**: makes the silhouette alpha crisp and removes specks smaller than about 1 print px, so adhesive powder does not stick to empty areas
+- **Dot style**: Solid dots or Transparent holes (hole size, hole transparency)
+
+## Colour separation (screen printing / sablon manual)
+
+Open **Colour separation (screen printing)** to produce one film per ink colour:
+
+- **Spot colours:** the app finds 2–8 dominant colours (editable swatches) and assigns every pixel to its nearest colour. Each film is solid black where that colour prints. **Trapping** grows lighter colours slightly under darker ones so small misregistrations do not leave gaps. Print from light to dark.
+- **CMYK:** four halftone films (C 15°, M 75°, Y 0°, K 45°) using the cell size, minimum dot and colour adjustments from the halftone panel.
+- Options: mirrored film, registration marks with a film label (e.g. `#EE0F0D  3/4`), white or transparent background.
+- Films use the print size and DPI from step 03. Download one film, or **all films as a ZIP**. Shirt-colour knockout, sharpening and glue protection apply here too.
+
+## White underbase
+
+Turn on **Simulate white underbase** to preview the white layer under the colour layer on any shirt colour. **Choke** shrinks the white silhouette so no white ink shows past the colour edge. **Download white underbase** exports the white layer as a PNG at the selected print size and DPI. When **Trim transparent edges** is on, the colour and white files are trimmed to the same box, so they register exactly.
+
+## Compare and mockup
+
+**Compare before/after** shows the original on the left and the halftone on the right of a draggable divider. **Shirt mockup** places the design on a front or back T-shirt at true size (chest ≈ 52 cm) in the selected shirt colour and warns when the design is larger than the print area.
+
+## Gang sheet
+
+Open **DTF gang sheet** to lay out several designs on one roll:
+
+1. Set roll width, roll length, and DPI (default 58 × 300 cm, 300 DPI).
+2. **Add current design** (uses the current halftone and print size) or **Add other PNG** (several files at once).
+3. Drag to move; drag the square at the bottom-right corner to resize. Arrow keys nudge (Shift = 1 cm), Delete removes.
+4. Use Duplicate, Rotate 90°, Mirror X, Center X, or **Auto-arrange** (shelf packing).
+5. Optionally tick **Export mirrored**, then download the **used length** or the **full roll**.
+
+A full 58 × 300 cm roll at 300 DPI is about 242 megapixels and may fail in some browsers; the used-length export is the safer choice.
 
 ## Preview
 
@@ -152,6 +195,8 @@ The preview stage supports:
 - `[` / `]`: decrease/increase eraser size
 - `0`: fit and center the preview
 - `Ctrl+Z`: undo the latest preparation edit
+- `Ctrl+Y` or `Ctrl+Shift+Z`: redo
+- In the gang sheet: arrows nudge, `Delete` removes, `Esc` closes
 
 ## Print size and export
 

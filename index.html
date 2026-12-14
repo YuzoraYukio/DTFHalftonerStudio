@@ -97,6 +97,34 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
 .info{margin:0;font:500 12px var(--f-mono);color:var(--muted);min-height:1.4em}
 .status{margin:0;min-height:1.4em;font-size:13px;color:var(--accent);font-weight:600}
 
+details.blk>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-weight:600}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;border:1px solid var(--line);border-radius:3px;font:500 13px var(--f-mono)}
+details.blk[open]>summary::before{content:"\2212"}
+.gang[hidden]{display:none!important}
+body.basic .adv{display:none!important}
+.sepg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px))}
+.sepc{display:grid;gap:8px;align-content:start;min-width:0;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.sepc canvas{display:block;margin:0 auto;max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:3px}
+.sepc.comp canvas{background:#d9dce2}
+.sepc .nm{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.sepc .nm small{font:500 12px var(--f-mono);color:var(--muted);margin-left:auto}
+.sw{flex:none;width:18px;height:18px;border-radius:3px;border:1px solid var(--line)}
+.sepal{display:flex;flex-wrap:wrap;gap:6px}
+.sepal input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);background:var(--field);border-radius:4px}
+.gang{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.gbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--ink)}
+.gbar h2{margin:0;font:800 20px/1 var(--f-display);text-transform:uppercase}
+.gst{font:500 12.5px var(--f-mono);color:var(--muted)}
+.gbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,300px) minmax(0,1fr)}
+.gside{overflow:auto;display:grid;align-content:start;gap:12px;padding:14px max(16px,env(safe-area-inset-left,0px));border-right:1px solid var(--line);background:var(--panel)}
+.gmain{overflow:auto;background:var(--bg);min-width:0}
+#gcv{display:block;touch-action:none;cursor:default}
+.gang .status{margin:0;padding:6px max(16px,env(safe-area-inset-left,0px));min-height:1.9em;border-top:1px solid var(--line)}
+@media (max-width:900px){
+  .gbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .gside{max-height:42vh;border-right:0;border-bottom:1px solid var(--line)}
+}
 @media (max-width:900px){
   .app{grid-template-columns:minmax(0,1fr)}
   .viewer{order:-1;z-index:5;top:env(safe-area-inset-top,0px);padding-block:8px;background:var(--bg)}
@@ -172,6 +200,7 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           </div>
           <div class="row">
             <button class="btn sm" type="button" id="undo" data-i18n="undo" disabled></button>
+            <button class="btn sm" type="button" id="redo" data-i18n="redo" disabled></button>
             <button class="btn sm" type="button" id="reset" data-i18n="reset"></button>
           </div>
           <p class="hint" data-i18n="keys"></p>
@@ -180,6 +209,14 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
 
       <section class="card" aria-labelledby="h-2">
         <h2 id="h-2"><span class="n">02</span><span data-i18n="s2"></span></h2>
+
+        <div class="blk">
+          <span class="lab" id="modeLab" data-i18n="modeLab"></span>
+          <div class="seg" role="group" aria-labelledby="modeLab">
+            <button class="btn" type="button" data-mode="basic" aria-pressed="false" data-i18n="modeBasic"></button>
+            <button class="btn" type="button" data-mode="adv" aria-pressed="true" data-i18n="modeAdv"></button>
+          </div>
+        </div>
 
         <div class="blk">
           <span class="lab" id="preLab" data-i18n="preLab"></span>
@@ -191,18 +228,33 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           </div>
         </div>
 
+        <div class="blk adv">
+          <span class="lab" id="scrLab" data-i18n="scrLab"></span>
+          <div class="seg" role="group" aria-labelledby="scrLab">
+            <button class="btn" type="button" data-screen="single" aria-pressed="true" data-i18n="scSingle"></button>
+            <button class="btn" type="button" data-screen="cmyk" aria-pressed="false" data-i18n="scCmyk"></button>
+          </div>
+          <p class="hint" id="cmykHint" data-i18n="cmykHint" hidden></p>
+        </div>
+
         <div class="blk">
-          <label class="chk"><input type="checkbox" id="lpiOn"><span data-i18n="lpiOn"></span></label>
-<div class="rng"><div class="top"><label for="lpi" data-i18n="lpi"></label><output id="lpiOut" for="lpi"></output></div><input type="range" id="lpi" min="20" max="45" step="1" value="30" disabled></div>
           <div class="rng">
             <div class="top"><label for="cell" data-i18n="cell"></label><output id="cellOut" for="cell"></output></div>
-            <input type="range" id="cell" min="1" max="16" step="0.25" value="2">
+            <input type="range" id="cell" min="1" max="16" step="0.05" value="2">
           </div>
-          <div class="rng">
+          <label class="fld adv"><span data-i18n="lpiLab"></span><input type="number" id="lpi" inputmode="decimal" min="1" step="any"></label>
+          <p class="hint adv" data-i18n="lpiHint"></p>
+          <div class="chips adv" id="lpiChips">
+            <button class="btn sm" type="button" data-lpi="35">35 LPI</button>
+            <button class="btn sm" type="button" data-lpi="45">45 LPI</button>
+            <button class="btn sm" type="button" data-lpi="55">55 LPI</button>
+            <button class="btn sm" type="button" data-lpi="65">65 LPI</button>
+          </div>
+          <div class="rng adv">
             <div class="top"><label for="minDot" data-i18n="minDot"></label><output id="minDotOut" for="minDot"></output></div>
             <input type="range" id="minDot" min="0.3" max="3" step="0.1" value="0.7">
           </div>
-          <div class="rng">
+          <div class="rng adv">
             <div class="top"><label for="angle" data-i18n="angle"></label><output id="angleOut" for="angle"></output></div>
             <input type="range" id="angle" min="0" max="90" step="1" value="45">
           </div>
@@ -214,25 +266,52 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             <div class="top"><label for="bri" data-i18n="bri"></label><output id="briOut" for="bri"></output></div>
             <input type="range" id="bri" min="60" max="180" step="1" value="100">
           </div>
+          <details class="blk adv" id="colorBox">
+            <summary data-i18n="colLab"></summary>
+            <div class="rng">
+              <div class="top"><label for="temp" data-i18n="temp"></label><output id="tempOut" for="temp"></output></div>
+              <input type="range" id="temp" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="tint" data-i18n="tint"></label><output id="tintOut" for="tint"></output></div>
+              <input type="range" id="tint" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="vib" data-i18n="vib"></label><output id="vibOut" for="vib"></output></div>
+              <input type="range" id="vib" min="-100" max="100" step="1" value="0">
+            </div>
+            <div class="rng">
+              <div class="top"><label for="contrast" data-i18n="contr"></label><output id="contrastOut" for="contrast"></output></div>
+              <input type="range" id="contrast" min="-60" max="60" step="1" value="0">
+            </div>
+            <div class="row">
+              <button class="btn sm" type="button" id="colVivid" data-i18n="colVivid"></button>
+              <button class="btn sm" type="button" id="colReset" data-i18n="colReset"></button>
+            </div>
+          </details>
         </div>
 
         <div class="blk">
           <label class="chk"><input type="checkbox" id="keep" checked><span data-i18n="keep"></span></label>
-          <div class="rng">
+          <div class="rng adv">
             <div class="top"><label for="strength" data-i18n="strength"></label><output id="strengthOut" for="strength"></output></div>
             <input type="range" id="strength" min="0" max="100" step="1" value="50">
           </div>
-          <div class="rng">
+          <div class="rng adv">
             <div class="top"><label for="pack" data-i18n="pack"></label><output id="packOut" for="pack"></output></div>
             <input type="range" id="pack" min="20" max="100" step="1" value="40">
           </div>
-          <p class="hint" data-i18n="keepHint"></p>
-          <span class="lab" id="styleLab" data-i18n="styleLab"></span>
-          <div class="seg" role="group" aria-labelledby="styleLab">
+          <div class="rng adv">
+            <div class="top"><label for="edge" data-i18n="edge"></label><output id="edgeOut" for="edge"></output></div>
+            <input type="range" id="edge" min="0" max="100" step="1" value="0">
+          </div>
+          <p class="hint adv" data-i18n="keepHint"></p>
+          <span class="lab adv" id="styleLab" data-i18n="styleLab"></span>
+          <div class="seg adv" role="group" aria-labelledby="styleLab">
             <button class="btn" type="button" data-dstyle="solid" aria-pressed="true" data-i18n="stSolid"></button>
             <button class="btn" type="button" data-dstyle="holes" aria-pressed="false" data-i18n="stHoles"></button>
           </div>
-          <div class="blk" id="holeCtl" hidden>
+          <div class="blk adv" id="holeCtl" hidden>
             <div class="rng">
               <div class="top"><label for="holeSize" data-i18n="holeSize"></label><output id="holeSizeOut" for="holeSize"></output></div>
               <input type="range" id="holeSize" min="5" max="60" step="1" value="25">
@@ -243,36 +322,50 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             </div>
             <p class="hint" data-i18n="holeHint"></p>
           </div>
-          <label class="chk"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
-          <label class="chk"><input type="checkbox" id="knock" checked><span data-i18n="knock"></span></label>
-          <span class="lab" id="densLab" data-i18n="densLab"></span>
-          <div class="seg" role="group" aria-labelledby="densLab">
+          <label class="chk adv"><input type="checkbox" id="pure"><span data-i18n="pure"></span></label>
+          <span class="lab" id="knLab" data-i18n="knLab"></span>
+          <div class="seg" role="group" aria-labelledby="knLab">
+            <button class="btn" type="button" data-kn="none" aria-pressed="false" data-i18n="knNone"></button>
+            <button class="btn" type="button" data-kn="black" aria-pressed="true" data-i18n="knBlack"></button>
+            <button class="btn" type="button" data-kn="white" aria-pressed="false" data-i18n="knWhite"></button>
+          </div>
+          <span class="lab" id="kModeLab" data-i18n="kModeLab"></span>
+          <div class="seg" role="group" aria-labelledby="kModeLab">
+            <button class="btn" type="button" data-kmode="pure" aria-pressed="false" data-i18n="kPure"></button>
+            <button class="btn" type="button" data-kmode="std" aria-pressed="true" data-i18n="kStd"></button>
+            <button class="btn" type="button" data-kmode="deep" aria-pressed="false" data-i18n="kDeep"></button>
+          </div>
+          <div class="rng">
+            <div class="top"><label for="kTol" data-i18n="kTol"></label><output id="kTolOut" for="kTol"></output></div>
+            <input type="range" id="kTol" min="1" max="40" step="1" value="8">
+          </div>
+          <div class="rng adv">
+            <div class="top"><label for="shrink" data-i18n="shrink"></label><output id="shrinkOut" for="shrink"></output></div>
+            <input type="range" id="shrink" min="0" max="6" step="1" value="0">
+          </div>
+          <p class="hint" data-i18n="knHint"></p>
+          <span class="lab" id="shpLab" data-i18n="shpLab"></span>
+          <div class="seg" role="group" aria-labelledby="shpLab">
+            <button class="btn" type="button" data-sharp="0" aria-pressed="true" data-i18n="shOff"></button>
+            <button class="btn" type="button" data-sharp="1" aria-pressed="false" data-i18n="shLight"></button>
+            <button class="btn" type="button" data-sharp="2" aria-pressed="false" data-i18n="shMed"></button>
+          </div>
+          <label class="chk adv"><input type="checkbox" id="glue"><span data-i18n="glue"></span></label>
+          <p class="hint adv" data-i18n="glueHint"></p>
+          <span class="lab adv" id="densLab" data-i18n="densLab"></span>
+          <div class="seg adv" role="group" aria-labelledby="densLab">
             <button class="btn" type="button" data-dens="light" aria-pressed="true" data-i18n="dLight"></button>
             <button class="btn" type="button" data-dens="dark" aria-pressed="false" data-i18n="dDark"></button>
           </div>
         </div>
 
-        <div class="blk">
+        <div class="blk adv">
           <span class="lab" id="shapeLab" data-i18n="shapeLab"></span>
-          <div class="chips" role="group" aria-labelledby="shapeLab">
+          <div class="seg" role="group" aria-labelledby="shapeLab">
             <button class="btn" type="button" data-shape="circle" aria-pressed="true" data-i18n="shCircle"></button>
             <button class="btn" type="button" data-shape="square" aria-pressed="false" data-i18n="shSquare"></button>
             <button class="btn" type="button" data-shape="diamond" aria-pressed="false" data-i18n="shDiamond"></button>
-            <button class="btn" type="button" data-shape="ellipse" aria-pressed="false" data-i18n="shEllipse"></button>
-            <button class="btn" type="button" data-shape="line" aria-pressed="false" data-i18n="shLine"></button>
           </div>
-        </div>
-
-        <div class="blk">
-          <span class="lab" data-i18n="lvLab"></span>
-<div class="rng"><div class="top"><label for="black" data-i18n="black"></label><output id="blackOut" for="black"></output></div><input type="range" id="black" min="0" max="254" step="1" value="0"></div>
-<div class="rng"><div class="top"><label for="white" data-i18n="white"></label><output id="whiteOut" for="white"></output></div><input type="range" id="white" min="1" max="255" step="1" value="255"></div>
-<div class="rng"><div class="top"><label for="gamma" data-i18n="gamma"></label><output id="gammaOut" for="gamma"></output></div><input type="range" id="gamma" min="30" max="250" step="5" value="100"></div>
-          <label class="chk"><input type="checkbox" id="koOn"><span data-i18n="koOn"></span></label>
-          <input type="color" id="koColor" value="#000000" data-i18n-aria="koOn">
-<div class="rng"><div class="top"><label for="koTol" data-i18n="koTol"></label><output id="koTolOut" for="koTol"></output></div><input type="range" id="koTol" min="0" max="100" step="1" value="15"></div>
-          <label class="chk"><input type="checkbox" id="solid"><span data-i18n="solid"></span></label>
-<div class="rng"><div class="top"><label for="speck" data-i18n="speck"></label><output id="speckOut" for="speck"></output></div><input type="range" id="speck" min="0" max="100" step="1" value="0"></div>
         </div>
 
         <div class="blk">
@@ -312,14 +405,17 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
             <button class="btn sm" type="button" data-sz="4">4&times;</button>
             <button class="btn sm" type="button" data-sz="a4">A4</button>
             <button class="btn sm" type="button" data-sz="a3">A3</button>
+            <button class="btn sm" type="button" data-sz="a3p">A3+</button>
+          </div>
+          <div class="chips" id="dpiChips" role="group" aria-label="DPI">
+            <button class="btn sm" type="button" data-dpi="150">150 DPI</button>
+            <button class="btn sm" type="button" data-dpi="300">300 DPI</button>
+            <button class="btn sm" type="button" data-dpi="600">600 DPI</button>
           </div>
           <p class="hint" data-i18n="sizeHint"></p>
         </div>
         <div class="blk">
           <label class="chk"><input type="checkbox" id="crop"><span data-i18n="crop"></span></label>
-          <label class="fld"><span data-i18n="choke"></span><select id="choke"><option value="0">0 px</option><option value="1" selected>1 px</option><option value="2">2 px</option></select></label>
-          <button class="btn" type="button" id="dlWhite" data-i18n="dlWhite"></button>
-          <p class="hint" data-i18n="whiteHint"></p>
         </div>
       </section>
     </div>
@@ -342,10 +438,138 @@ input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--line);
           <button class="btn" type="button" id="zfit" data-i18n="zfit"></button>
         </div>
       </div>
+      <div class="vbar">
+        <div class="grp">
+          <label class="chk"><input type="checkbox" id="sim"><span data-i18n="sim"></span></label>
+          <div class="rng" style="min-width:150px">
+            <div class="top"><label for="choke" data-i18n="choke"></label><output id="chokeOut" for="choke"></output></div>
+            <input type="range" id="choke" min="0" max="8" step="0.5" value="1">
+          </div>
+          <button class="btn" type="button" id="dlWhite" data-i18n="dlWhite"></button>
+        </div>
+        <div class="grp"><button class="btn" type="button" id="sepOpen" data-i18n="sepOpen"></button><button class="btn" type="button" id="gangOpen" data-i18n="gangOpen"></button></div>
+      </div>
+      <div class="vbar">
+        <div class="grp">
+          <label class="chk"><input type="checkbox" id="cmp"><span data-i18n="cmp"></span></label>
+          <input type="range" id="cmpPos" min="0" max="100" step="1" value="50" style="min-width:140px" data-i18n-aria="cmp" aria-label="Sebelum/Sesudah" hidden>
+        </div>
+        <div class="grp"><button class="btn" type="button" id="mockOpen" data-i18n="mockOpen"></button></div>
+      </div>
+      <p class="hint" data-i18n="whiteHint"></p>
       <p class="info" id="info"></p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </section>
   </div>
+</div>
+
+<div class="gang" id="mock" role="dialog" aria-modal="true" aria-labelledby="mockTitle" hidden>
+  <div class="gbar">
+    <h2 id="mockTitle" data-i18n="mockTitle"></h2>
+    <span class="gst" id="mockInfo"></span>
+    <div class="grp">
+      <div class="seg">
+        <button class="btn" type="button" data-mside="front" aria-pressed="true" data-i18n="mockFront"></button>
+        <button class="btn" type="button" data-mside="back" aria-pressed="false" data-i18n="mockBack"></button>
+      </div>
+      <button class="btn" type="button" id="mockClose" data-i18n="gClose"></button>
+    </div>
+  </div>
+  <div class="gmain" style="flex:1;min-height:0;display:grid;place-items:center;padding:14px">
+    <canvas id="mcv" data-i18n-aria="mockTitle" aria-label="Mockup" style="max-width:100%;max-height:calc(100vh - 140px);height:auto"></canvas>
+  </div>
+</div>
+
+<div class="gang sep" id="sep" role="dialog" aria-modal="true" aria-labelledby="sepTitle" hidden>
+  <div class="gbar">
+    <h2 id="sepTitle" data-i18n="sepTitle"></h2>
+    <span class="gst" id="sepInfo"></span>
+    <div class="grp">
+      <button class="btn primary" type="button" id="sepExp" data-i18n="sepExp"></button>
+      <button class="btn" type="button" id="sepClose" data-i18n="gClose"></button>
+    </div>
+  </div>
+  <div class="gbody">
+    <div class="gside">
+      <div class="blk">
+        <span class="lab" data-i18n="sepMode"></span>
+        <div class="seg">
+          <button class="btn" type="button" data-sepm="spot" aria-pressed="true" data-i18n="sepSpot"></button>
+          <button class="btn" type="button" data-sepm="cmyk" aria-pressed="false" data-i18n="sepCmyk"></button>
+        </div>
+      </div>
+      <div id="sepSpotBox" class="blk">
+        <div class="rng">
+          <div class="top"><label for="sepN" data-i18n="sepN"></label><output id="sepNOut" for="sepN">4</output></div>
+          <input type="range" id="sepN" min="2" max="8" step="1" value="4">
+        </div>
+        <button class="btn sm" type="button" id="sepDetect" data-i18n="sepDetect"></button>
+        <div class="sepal" id="sepPal"></div>
+        <div class="rng">
+          <div class="top"><label for="sepTrap" data-i18n="sepTrap"></label><output id="sepTrapOut" for="sepTrap">0 px</output></div>
+          <input type="range" id="sepTrap" min="0" max="4" step="0.5" value="0">
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="sepMir"><span data-i18n="sepMir"></span></label>
+      <label class="chk"><input type="checkbox" id="sepMarks" checked><span data-i18n="sepMarks"></span></label>
+      <label class="chk"><input type="checkbox" id="sepWhiteBg"><span data-i18n="sepWhiteBg"></span></label>
+      <p class="hint" data-i18n="sepHint"></p>
+    </div>
+    <div class="gmain"><div class="sepg" id="sepGrid"></div></div>
+  </div>
+  <p class="status" id="sepStatus" role="status" aria-live="polite"></p>
+</div>
+
+<div class="gang" id="gang" role="dialog" aria-modal="true" aria-labelledby="gTitle" hidden>
+  <div class="gbar">
+    <h2 id="gTitle" data-i18n="gTitle"></h2>
+    <span class="gst" id="gUsed"></span>
+    <div class="grp">
+      <label class="chk"><input type="checkbox" id="gMir"><span data-i18n="gMirrorExp"></span></label>
+      <button class="btn" type="button" id="gExpUsed" data-i18n="gExpUsed"></button>
+      <button class="btn primary" type="button" id="gExpFull" data-i18n="gExpFull"></button>
+      <button class="btn" type="button" id="gClose" data-i18n="gClose"></button>
+    </div>
+  </div>
+  <div class="gbody">
+    <div class="gside">
+      <div class="dims">
+        <label class="fld"><span data-i18n="gRollW"></span><input type="number" id="gRW" inputmode="decimal" min="10" max="200" step="any" value="58"></label>
+        <span class="x" aria-hidden="true">&times;</span>
+        <label class="fld"><span data-i18n="gRollL"></span><input type="number" id="gRL" inputmode="decimal" min="10" max="1000" step="any" value="300"></label>
+      </div>
+      <label class="fld"><span data-i18n="gDpi"></span><input type="number" id="gDpi" inputmode="numeric" min="72" max="1200" step="1" value="300"></label>
+      <button class="btn primary" type="button" id="gAddCur" data-i18n="gAddCur"></button>
+      <button class="btn" type="button" id="gAddPng" data-i18n="gAddPng"></button>
+      <input class="vh" type="file" id="gFile" accept="image/*" multiple>
+      <button class="btn" type="button" id="gAuto" data-i18n="gAuto"></button>
+      <div class="blk" id="gSel">
+        <span class="lab" data-i18n="gSel"></span>
+        <div class="dims">
+          <label class="fld"><span data-i18n="gW"></span><input type="number" id="gW" inputmode="decimal" min="0.5" step="any"></label>
+          <span class="x" aria-hidden="true">&times;</span>
+          <label class="fld"><span data-i18n="gH"></span><input type="number" id="gH" inputmode="decimal" min="0.5" step="any"></label>
+        </div>
+        <div class="seg">
+          <button class="btn sm" type="button" id="gDup" data-i18n="gDup"></button>
+          <button class="btn sm" type="button" id="gRot" data-i18n="gRot"></button>
+        </div>
+        <div class="seg">
+          <button class="btn sm" type="button" id="gMirX" data-i18n="gMirX"></button>
+          <button class="btn sm" type="button" id="gCen" data-i18n="gCen"></button>
+        </div>
+        <button class="btn sm" type="button" id="gDel" data-i18n="gDel"></button>
+      </div>
+      <div class="rng">
+        <div class="top"><label for="gZoom" data-i18n="gZoom"></label><output id="gZoomOut" for="gZoom"></output></div>
+        <input type="range" id="gZoom" min="2" max="30" step="0.5" value="6">
+      </div>
+      <button class="btn sm" type="button" id="gClear" data-i18n="gClear"></button>
+      <p class="hint" data-i18n="gHint"></p>
+    </div>
+    <div class="gmain" id="gmain"><canvas id="gcv" data-i18n-aria="gCanvas" aria-label="Pliego"></canvas></div>
+  </div>
+  <p class="status" id="gStatus" role="status" aria-live="polite"></p>
 </div>
 
 <script>
@@ -355,10 +579,9 @@ const $ = id => document.getElementById(id);
 const MAXPX = Infinity;
 const S = {
   orig:null, work:null, ht:null, w:0, h:0, name:'contoh',
-  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knock:true, dens:'light', keep:true, strength:50, pack:40, holes:false, holeSize:25, holeTr:100,
+  cell:3, minDot:0.7, angle:45, sat:100, bri:100, pure:false, knockMode:'black', kMode:'std', sharp:0, glue:false, cmp:false, cmpPos:50, shirtC:'#101114', kTol:8, shrink:0, temp:0, tint:0, vib:0, contrast:0, edge:0, screen:'single', choke:1, sim:false, under:null, redo:[], dens:'light', keep:true, strength:50, pack:40, holes:false, holeSize:25, holeTr:100,
   tool:'pan', brush:25, tol:25, tex:'grunge', texInt:50,
   zoom:1, px:0, py:0, fitted:true, undo:[], showOrig:false, fn:null,
-  lpiOn:false, lpi:30, black:0, white:255, gamma:100, koOn:false, koColor:'#000000', koTol:15, solid:false, speck:0,
   unit:'px', outW:0, outH:0, dpi:300, crop:false, shape:'circle'
 };
 const stage = $('stage'), view = $('view'), vctx = view.getContext('2d'), ring = $('ring');
@@ -391,10 +614,38 @@ const I18N = {
     keep:'Pertahankan warna & detail (disarankan)', strength:'Kekuatan halftone', pack:'Kepadatan titik (makin tinggi makin rapat)',
     styleLab:'Gaya titik:', stSolid:'Titik solid', stHoles:'Lubang transparan', holeSize:'Ukuran lubang (luas)', holeTr:'Transparansi lubang',
     holeHint:'Gambar tetap solid dan titik dilubangi. 100% berarti lubang tembus penuh; turunkan jika lubang ingin tetap sedikit berwarna.',
+    lpiLab:'LPI (garis per inci)', lpiHint:'Dihitung dari ukuran sel, DPI, dan ukuran cetak. Contoh: sel 4 px pada 300 DPI = 75 LPI. Ubah LPI untuk mengatur ukuran sel.',
     keepHint:'Aktif: warna dan detail gambar tetap asli, titik halftone hanya menjadi tekstur. Matikan untuk mode klasik, saat ukuran titik mengikuti kecerahan.', unitLab:'Satuan ukuran:', uIn:'inci', wLab:'Lebar', hLab:'Tinggi', dpiLab:'Resolusi (DPI)', z1:'Asli (1×)',
     sizeHint:'Halftone digambar ulang pada ukuran baru, jadi titiknya tetap tajam walau diperbesar. Proporsi gambar selalu terjaga. Tidak ada batas ukuran buatan, tetapi gambar yang sangat besar memakan banyak memori dan waktu.',
     crop:'Pangkas tepi transparan saat unduh', shapeLab:'Bentuk titik:', shCircle:'Bulat', shSquare:'Kotak', shDiamond:'Berlian',
-    keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan.',
+    keys:'Pintasan: E penghapus, V geser, [ ] ukuran penghapus, 0 pusatkan, Ctrl+Z urungkan, Ctrl+Y ulangi.',
+    redo:'Ulangi', scrLab:'Jenis trama:', scSingle:'Satu sudut', scCmyk:'CMYK (4 sudut)',
+    cmykHint:'Empat lempeng warna (C 15°, M 75°, Y 0°, K 45°) dalam satu gambar. Paling cocok untuk kaus terang. Pengaturan titik solid/lubang tidak berlaku.',
+    colLab:'Penyesuaian warna', temp:'Suhu (dingin ↔ hangat)', tint:'Tint (hijau ↔ magenta)', vib:'Vibrance (warna lemah lebih hidup)', contr:'Kontras',
+    colReset:'Atur ulang warna', colVivid:'Preset warna DTF hidup', edge:'Pertahankan garis & tepi',
+    knLab:'Knockout menurut warna kaus:', knNone:'Tidak ada', knBlack:'Kaus hitam', knWhite:'Kaus putih', kTol:'Toleransi knockout', shrink:'Kecilkan tepi (anti-halo)',
+    knHint:'Menghapus warna yang sama dengan kaus agar kaus terlihat. Mengecilkan tepi 1 px membantu mencegah garis halo.',
+    sim:'Simulasikan lapisan putih', choke:'Choke', dlWhite:'Unduh lapisan putih (choke)',
+    whiteHint:'Lapisan putih adalah siluet desain yang dikecilkan (choke) agar tinta putih tidak menyembul di tepi warna. Ukurannya mengikuti pengaturan ukuran cetak.',
+    gangOpen:'Pliego DTF (gang sheet)', gTitle:'Pliego DTF', gRollW:'Lebar gulungan (cm)', gRollL:'Panjang gulungan (cm)', gDpi:'Resolusi (DPI)',
+    gAddCur:'Tambah desain saat ini', gAddPng:'Tambah PNG lain', gAuto:'Susun otomatis (hemat gulungan)', gSel:'Desain terpilih', gW:'Lebar (cm)', gH:'Tinggi (cm)',
+    gDup:'Gandakan', gRot:'Putar 90°', gMirX:'Cermin X', gCen:'Tengah X', gDel:'Hapus', gClear:'Kosongkan pliego', gClear2:'Klik lagi untuk mengosongkan',
+    gMirrorExp:'Ekspor dalam bentuk cermin', gExpUsed:'Unduh panjang terpakai', gExpFull:'Unduh gulungan penuh', gClose:'Tutup', gZoom:'Zoom',
+    gUsed:'Terpakai {0} cm dari {1} cm  ·  {2} desain', gNone:'Belum ada desain. Tambahkan desain saat ini atau PNG lain.', gCanvas:'Pliego DTF',
+    gHint:'Seret desain untuk memindahkan, tarik kotak di sudut kanan bawah untuk mengubah ukuran. Tombol Delete menghapus desain terpilih.',
+    gBig:'Gambar terlalu besar untuk browser ini. Coba unduh panjang terpakai atau kecilkan DPI.', gOver:'Beberapa desain melewati panjang gulungan.',
+    gAdded:'Desain ditambahkan ({0} × {1} cm).', gFull:'Gulungan penuh sangat besar dan mungkin gagal di sebagian browser.',
+    modeLab:'Mode', modeBasic:'Dasar', modeAdv:'Lanjutan', kModeLab:'Mode hapus warna', kPure:'Warna murni', kStd:'Standar', kDeep:'Bayangan dalam',
+    shpLab:'Penajaman', shOff:'Mati', shLight:'Ringan', shMed:'Sedang', glue:'Proteksi lem (bersihkan bintik & transparan setengah)',
+    glueHint:'Membuat tepi desain tegas (tanpa alfa setengah) dan membuang bintik 1 px di luar desain agar bubuk lem tidak menempel di area kosong.',
+    cmp:'Bandingkan sebelum/sesudah', mockOpen:'Mockup kaus', mockTitle:'Mockup kaus', mockFront:'Depan', mockBack:'Belakang',
+    mockInfo:'Desain {0} × {1} cm pada kaus (lebar dada ±52 cm)', mockOver:'Desain {0} × {1} cm melebihi area cetak kaus.',
+    sepOpen:'Pisah warna (sablon manual)', sepTitle:'Pisah warna / film sablon', sepMode:'Metode', sepSpot:'Warna solid (spot)', sepCmyk:'CMYK (4 film halftone)',
+    sepN:'Jumlah warna', sepDetect:'Deteksi ulang warna', sepTrap:'Trapping (tumpang tindih)', sepMir:'Film cermin (terbalik)', sepMarks:'Tanda registrasi + label',
+    sepWhiteBg:'Latar putih (bukan transparan)', sepExp:'Unduh semua film (ZIP)', sepComp:'Gabungan (simulasi)', sepDl:'Unduh film', sepLayer:'Film {0}/{1}',
+    sepInfo:'{0} film  ·  {1} × {2} px  ·  {3} DPI', sepNone:'Tidak ada piksel yang bisa dipisah.', sepDone:'{0} film disimpan ({1} × {2} px).', sepBusy:'Menyiapkan film…',
+    sepCov:'{0}% area', sepCy:'Cyan', sepMa:'Magenta', sepYe:'Kuning', sepBk:'Hitam', sepPick:'Warna {0}',
+    sepHint:'Satu film hitam per warna, satu layar sablon per film. Cetak dari warna terang ke gelap. Ukuran dan DPI mengikuti pengaturan ukuran cetak. Mode CMYK memakai ukuran sel, titik minimum, dan penyesuaian warna dari panel Atur Halftone. Knockout warna kaus tetap berlaku.',
     eLimit:'Ukuran dibatasi menjadi {0} × {1} px agar browser tidak kehabisan memori.',
     eFile:'Berkas harus berupa gambar (PNG disarankan).', eRead:'Gambar tidak dapat dibaca. Coba berkas PNG lain.',
     okReset:'Gambar dikembalikan ke versi awal.',
@@ -430,10 +681,38 @@ const I18N = {
     keep:'Keep colors & detail (recommended)', strength:'Halftone strength', pack:'Dot packing (higher = tighter)',
     styleLab:'Dot style:', stSolid:'Solid dots', stHoles:'Transparent holes', holeSize:'Hole size (area)', holeTr:'Hole transparency',
     holeHint:'The artwork stays solid and the dots are cut out of it. 100% makes the holes fully see-through; lower it to leave the holes slightly tinted.',
+    lpiLab:'LPI (lines per inch)', lpiHint:'Worked out from the cell size, DPI and print size. Example: a 4 px cell at 300 DPI = 75 LPI. Change LPI to set the cell size.',
     keepHint:'On: the artwork keeps its true colors and detail, and the dots work as texture. Turn off for classic mode, where dot size follows brightness.', unitLab:'Size unit:', uIn:'inch', wLab:'Width', hLab:'Height', dpiLab:'Resolution (DPI)', z1:'Original (1×)',
     sizeHint:'The halftone is redrawn at the new size, so dots stay sharp when enlarged. The aspect ratio is always kept. There is no built-in size limit, but very large images use a lot of memory and time.',
     crop:'Trim transparent edges on download', shapeLab:'Dot shape:', shCircle:'Round', shSquare:'Square', shDiamond:'Diamond',
-    keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo.',
+    keys:'Shortcuts: E eraser, V pan, [ ] eraser size, 0 center, Ctrl+Z undo, Ctrl+Y redo.',
+    redo:'Redo', scrLab:'Screen type:', scSingle:'Single angle', scCmyk:'CMYK (4 angles)',
+    cmykHint:'Four color plates (C 15°, M 75°, Y 0°, K 45°) in one image. Works best on light shirts. The solid/hole dot style does not apply.',
+    colLab:'Color adjustments', temp:'Temperature (cool ↔ warm)', tint:'Tint (green ↔ magenta)', vib:'Vibrance (lifts muted colors)', contr:'Contrast',
+    colReset:'Reset colors', colVivid:'Vivid DTF color preset', edge:'Keep lines & edges',
+    knLab:'Knockout by shirt color:', knNone:'None', knBlack:'Black shirt', knWhite:'White shirt', kTol:'Knockout tolerance', shrink:'Shrink edge (anti-halo)',
+    knHint:'Removes colors that match the shirt so the shirt shows through. Shrinking the edge by 1 px helps prevent a halo line.',
+    sim:'Simulate white underbase', choke:'Choke', dlWhite:'Download white underbase (choke)',
+    whiteHint:'The white underbase is the design silhouette shrunk (choked) so white ink does not peek out past the color edge. It follows the print size settings.',
+    gangOpen:'Gang sheet (DTF roll)', gTitle:'DTF gang sheet', gRollW:'Roll width (cm)', gRollL:'Roll length (cm)', gDpi:'Resolution (DPI)',
+    gAddCur:'Add current design', gAddPng:'Add other PNGs', gAuto:'Auto-arrange (save roll)', gSel:'Selected design', gW:'Width (cm)', gH:'Height (cm)',
+    gDup:'Duplicate', gRot:'Rotate 90°', gMirX:'Mirror X', gCen:'Center X', gDel:'Delete', gClear:'Clear sheet', gClear2:'Click again to clear',
+    gMirrorExp:'Export mirrored', gExpUsed:'Download used length', gExpFull:'Download full roll', gClose:'Close', gZoom:'Zoom',
+    gUsed:'Used {0} cm of {1} cm  ·  {2} designs', gNone:'No designs yet. Add the current design or other PNGs.', gCanvas:'DTF gang sheet',
+    gHint:'Drag a design to move it and drag the square at its bottom-right corner to resize. The Delete key removes the selected design.',
+    gBig:'The image is too large for this browser. Try downloading the used length or lowering the DPI.', gOver:'Some designs run past the roll length.',
+    gAdded:'Design added ({0} × {1} cm).', gFull:'A full roll is very large and may fail in some browsers.',
+    modeLab:'Mode', modeBasic:'Basic', modeAdv:'Advanced', kModeLab:'Colour removal mode', kPure:'Pure colour', kStd:'Standard', kDeep:'Deep shadows',
+    shpLab:'Sharpening', shOff:'Off', shLight:'Light', shMed:'Medium', glue:'Glue protection (clean specks & half-transparent edges)',
+    glueHint:'Makes the design edge crisp (no half alpha) and removes 1 px specks outside the design so adhesive powder does not stick to empty areas.',
+    cmp:'Compare before/after', mockOpen:'Shirt mockup', mockTitle:'Shirt mockup', mockFront:'Front', mockBack:'Back',
+    mockInfo:'Design {0} × {1} cm on the shirt (chest width ≈ 52 cm)', mockOver:'Design {0} × {1} cm is larger than the shirt print area.',
+    sepOpen:'Colour separation (screen printing)', sepTitle:'Colour separation / screen films', sepMode:'Method', sepSpot:'Spot colours', sepCmyk:'CMYK (4 halftone films)',
+    sepN:'Number of colours', sepDetect:'Re-detect colours', sepTrap:'Trapping (overlap)', sepMir:'Mirrored film', sepMarks:'Registration marks + label',
+    sepWhiteBg:'White background (not transparent)', sepExp:'Download all films (ZIP)', sepComp:'Composite (simulation)', sepDl:'Download film', sepLayer:'Film {0}/{1}',
+    sepInfo:'{0} films  ·  {1} × {2} px  ·  {3} DPI', sepNone:'There are no pixels to separate.', sepDone:'{0} films saved ({1} × {2} px).', sepBusy:'Preparing films…',
+    sepCov:'{0}% of area', sepCy:'Cyan', sepMa:'Magenta', sepYe:'Yellow', sepBk:'Black', sepPick:'Colour {0}',
+    sepHint:'One black film per colour, one screen per film. Print from light to dark colours. Size and DPI follow the print size settings. CMYK mode uses the cell size, minimum dot and colour adjustments from the halftone panel. Shirt-colour knockout still applies.',
     eLimit:'Size limited to {0} × {1} px so the browser does not run out of memory.',
     eFile:'The file must be an image (PNG recommended).', eRead:'Could not read that image. Try another PNG.',
     okReset:'Image restored to its original version.',
@@ -447,14 +726,6 @@ const I18N = {
     ePng:'Could not prepare the PNG: {0}', eTry:'try again'
   }
 };
-Object.assign(I18N.id, { lpiOn:'Atur raster dalam LPI (sesuai ukuran cetak)', lpi:'Kerapatan raster', shEllipse:'Elips', shLine:'Garis',
-  lvLab:'Level & pembersihan:', black:'Titik hitam', white:'Titik putih', gamma:'Gamma', koOn:'Hapus warna pilihan (mis. warna kaus)', koTol:'Toleransi warna yang dihapus',
-  solid:'Tepi tegas (tanpa piksel semi-transparan)', speck:'Hapus bintik lebih kecil dari (piksel)', choke:'Penyusutan lapisan putih (choke)', dlWhite:'Unduh lapisan putih (PNG)',
-  whiteHint:'Berkas terpisah: area tinta menjadi putih, ukurannya sama dengan PNG warna. Cek dulu apakah software RIP-mu memerlukannya.' });
-Object.assign(I18N.en, { lpiOn:'Set the screen in LPI (matches print size)', lpi:'Screen frequency', shEllipse:'Ellipse', shLine:'Line',
-  lvLab:'Levels & cleanup:', black:'Black point', white:'White point', gamma:'Gamma', koOn:'Remove a chosen color (e.g. the shirt color)', koTol:'Removed color tolerance',
-  solid:'Hard edges (no semi-transparent pixels)', speck:'Remove specks smaller than (pixels)', choke:'White base choke', dlWhite:'Download white base (PNG)',
-  whiteHint:'A separate file: inked areas become white, same size as the color PNG. Check whether your RIP software needs it.' });
 let LANG = 'id';
 try { const sv = localStorage.getItem('halftoner-lang'); if (sv === 'en' || sv === 'id') LANG = sv; } catch (_) {}
 function t(key) {
@@ -484,16 +755,18 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
 
 /* ---------- Status & info ---------- */
 let toastT = 0;
-function toast(msg) {
-  const el = $('status'); el.textContent = msg;
+function toastBase(msg, target) {
+  const el = target || $('status'); el.textContent = msg;
   clearTimeout(toastT); toastT = setTimeout(() => { el.textContent = ''; }, 5000);
 }
+const toast = (m, tg) => toastBase(m, tg);
 function updateInfo() {
   if (!S.w) return;
-  if (S.lpiOn) render();
   const nf = (v, d) => { const x = v.toFixed(d); return LANG === 'id' ? x.replace('.', ',') : x; };
   const cm = px => nf(px / S.dpi * 2.54, 1);
   $('info').textContent = t('info', S.outW, S.outH, cm(S.outW), cm(S.outH), S.dpi, nf(S.outW / S.w, 1));
+  if (document.activeElement !== $('lpi')) showLpi();
+  syncDpiChips();
 }
 
 /* ---------- Kontrol slider ---------- */
@@ -512,7 +785,7 @@ function setKey(key, v) {
 const PRE = {
   ultra:{f:0.0004, angle:45},
   standar:{f:0.000533, angle:45},
-  retro:{f:0.0016, angle:30},
+  retro:{f:0.000932, angle:45, mdf:2 / 7},
   kasar:{f:0.004, angle:45}
 };
 function presetVals(key) {
@@ -525,7 +798,7 @@ function presetVals(key) {
     prev = cell;
     if (order[i] === key) break;
   }
-  return { cell, minDot: clamp(Math.round(cell * 2.5) / 10, 0.3, 3), angle: PRE[key].angle };
+  return { cell, minDot: clamp(Math.round(cell * (PRE[key].mdf || 0.25) * 10) / 10, 0.3, 3), angle: PRE[key].angle };
 }
 function syncPresets() {
   let hit = false;
@@ -546,35 +819,60 @@ bindRange('strength', 'strength', v => v + '%', onHalftone);
 bindRange('pack', 'pack', v => v + '%', onHalftone);
 bindRange('holeSize', 'holeSize', v => v + '%', onHalftone);
 bindRange('holeTr', 'holeTr', v => v + '%', onHalftone);
-bindRange('lpi', 'lpi', v => v + ' LPI', onHalftone);
-bindRange('black', 'black', v => v, onHalftone);
-bindRange('white', 'white', v => v, onHalftone);
-bindRange('gamma', 'gamma', v => (v / 100).toFixed(2), onHalftone);
-bindRange('koTol', 'koTol', v => v + '%', onHalftone);
-bindRange('speck', 'speck', v => v + 'px', onHalftone);
-['lpiOn', 'koOn', 'solid'].forEach(id => $(id).addEventListener('change', e => {
-  S[id] = e.target.checked; $('lpi').disabled = !S.lpiOn; $('cell').disabled = S.lpiOn; render();
-}));
-$('koColor').addEventListener('input', e => { S.koColor = e.target.value; render(); });
+const sg = v => (v > 0 ? '+' : '') + v;
+bindRange('temp', 'temp', sg, onHalftone); bindRange('tint', 'tint', sg, onHalftone);
+bindRange('vib', 'vib', sg, onHalftone); bindRange('contrast', 'contrast', sg, onHalftone);
+bindRange('edge', 'edge', v => v + '%', onHalftone);
+bindRange('kTol', 'kTol', v => v + '%', onHalftone);
+bindRange('shrink', 'shrink', v => v + ' px', onHalftone);
+bindRange('choke', 'choke', v => v + ' px', () => { if (S.sim) render(); });
 bindRange('tol', 'tol', v => v + '%');
 bindRange('texInt', 'texInt', v => v + '%');
 bindRange('brush', 'brush', v => v + 'px', () => { syncBrush(); updateRing(); });
 
 document.querySelectorAll('#presets [data-p]').forEach(b => b.addEventListener('click', () => {
   const p = presetVals(b.dataset.p);
-  S.lpiOn = $('lpiOn').checked = false; $('lpi').disabled = true; $('cell').disabled = false;
   setKey('cell', p.cell); setKey('minDot', p.minDot); setKey('angle', p.angle);
+  {
+    // Setiap preset adalah profil lengkap: semua pengaturan lain ikut diatur, supaya hasilnya selalu sama.
+    const retro = b.dataset.p === 'retro';
+    setKey('sat', 100); setKey('bri', 100); setKey('strength', 50); setKey('pack', retro ? 75 : 40);
+    setKey('holeSize', retro ? 45 : 25); setKey('holeTr', 100);
+    S.keep = true; $('keep').checked = true;
+    S.holes = false; S.pure = false; $('pure').checked = false;
+    setKey('temp', 0); setKey('tint', 0); setKey('vib', 0); setKey('contrast', 0); setKey('edge', 0);
+    setKey('kTol', 8); setKey('shrink', 0); S.knockMode = 'black'; S.kMode = 'std'; S.sharp = 0; S.glue = false; syncExtras(); syncKnock();
+    S.screen = 'single';
+    syncStyle();
+  }
   syncPresets(); render(true);
 }));
 $('pure').addEventListener('change', e => { S.pure = e.target.checked; render(); });
 function syncStyle() {
-  document.querySelectorAll('[data-dstyle]').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.dstyle === 'holes') === S.holes)); b.disabled = !S.keep; });
-  $('holeCtl').hidden = !(S.keep && S.holes);
-  $('strength').disabled = $('pack').disabled = !S.keep || S.holes;
+  const cm = S.screen === 'cmyk';
+  document.querySelectorAll('[data-screen]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.screen === S.screen)));
+  $('cmykHint').hidden = !cm;
+  $('keep').disabled = cm;
+  document.querySelectorAll('[data-dstyle]').forEach(b => { b.setAttribute('aria-pressed', String((b.dataset.dstyle === 'holes') === S.holes)); b.disabled = !S.keep || cm; });
+  $('holeCtl').hidden = !(S.keep && S.holes && !cm);
+  $('strength').disabled = $('pack').disabled = !S.keep || S.holes || cm;
+  $('edge').disabled = !S.keep || cm;
+  $('angle').disabled = cm;
 }
+document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => { S.screen = b.dataset.screen; syncStyle(); render(true); }));
 $('keep').addEventListener('change', e => { S.keep = e.target.checked; syncStyle(); render(); });
 document.querySelectorAll('[data-dstyle]').forEach(b => b.addEventListener('click', () => { S.holes = b.dataset.dstyle === 'holes'; syncStyle(); render(); }));
-$('knock').addEventListener('change', e => { S.knock = e.target.checked; render(); });
+function syncKnock() {
+  document.querySelectorAll('[data-kn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kn === S.knockMode)));
+  $('kTol').disabled = S.knockMode === 'none' || S.kMode === 'pure';
+}
+document.querySelectorAll('[data-kn]').forEach(b => b.addEventListener('click', () => { S.knockMode = b.dataset.kn; syncKnock(); render(); }));
+$('colReset').addEventListener('click', () => {
+  ['temp', 'tint', 'vib', 'contrast'].forEach(k => setKey(k, 0)); setKey('sat', 100); setKey('bri', 100); syncPresets(); render(true);
+});
+$('colVivid').addEventListener('click', () => {
+  setKey('temp', 0); setKey('tint', 0); setKey('vib', 30); setKey('contrast', 12); setKey('sat', 112); setKey('bri', 100); syncPresets(); render(true);
+});
 document.querySelectorAll('[data-dens]').forEach(b => b.addEventListener('click', () => {
   S.dens = b.dataset.dens;
   document.querySelectorAll('[data-dens]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -584,6 +882,7 @@ $('tex').addEventListener('change', e => { S.tex = e.target.value; });
 
 /* ---------- Warna kaus ---------- */
 function setShirt(c) {
+  S.shirtC = c;
   if (c === 'none') { stage.classList.add('checker'); }
   else { stage.classList.remove('checker'); stage.style.setProperty('--shirt', c); }
   document.querySelectorAll('#shirts .sw').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
@@ -611,17 +910,26 @@ $('brushPlus').addEventListener('click', () => { setKey('brush', Math.min(300, S
 syncBrush();
 
 /* ---------- Urungkan ---------- */
+// Jumlah langkah riwayat menyesuaikan ukuran gambar agar memori browser aman.
+const histMax = () => Math.max(1, Math.min(5, Math.floor(480e6 / (Math.max(1, S.w * S.h) * 4))));
+function syncHist() { $('undo').disabled = !S.undo.length; $('redo').disabled = !S.redo.length; }
 function pushUndo() {
   if (!S.work) return;
   S.undo.push(ctxOf(S.work).getImageData(0, 0, S.w, S.h));
-  if (S.undo.length > 5) S.undo.shift();
-  $('undo').disabled = false;
+  if (S.undo.length > histMax()) S.undo.shift();
+  S.redo = []; syncHist();
 }
 $('undo').addEventListener('click', () => {
   const im = S.undo.pop(); if (!im) return;
+  S.redo.push(ctxOf(S.work).getImageData(0, 0, S.w, S.h)); if (S.redo.length > histMax()) S.redo.shift();
   ctxOf(S.work).putImageData(im, 0, 0);
-  $('undo').disabled = S.undo.length === 0;
-  render(true);
+  syncHist(); render(true);
+});
+$('redo').addEventListener('click', () => {
+  const im = S.redo.pop(); if (!im) return;
+  S.undo.push(ctxOf(S.work).getImageData(0, 0, S.w, S.h));
+  ctxOf(S.work).putImageData(im, 0, 0);
+  syncHist(); render(true);
 });
 $('reset').addEventListener('click', () => {
   if (!S.orig) return;
@@ -637,8 +945,8 @@ function setSource(img, name, sample) {
   w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc));
   const c = mk(w, h); ctxOf(c).drawImage(img, 0, 0, w, h);
   const o = mk(w, h); ctxOf(o).drawImage(c, 0, 0);
-  S.work = c; S.orig = o; S.ht = mk(w, h); S.w = w; S.h = h; S.undo = []; S.name = name;
-  $('undo').disabled = true;
+  S.work = c; S.orig = o; S.ht = mk(w, h); S.w = w; S.h = h; S.undo = []; S.redo = []; S.name = name;
+  syncHist();
   view.width = w; view.height = h;
   S.fn = sample ? null : { name, w, h, scaled: sc < 1 };
   updateFname();
@@ -800,68 +1108,168 @@ $('texBtn').addEventListener('click', () => {
   toast(t('okTex'));
 });
 
-/* ---------- Mesin halftone ---------- */
-// Level (titik hitam/putih, gamma) dan penghapusan warna pilihan, diterapkan sebelum raster.
-function prep(d) {
-  const lo = S.black, hi = Math.max(lo + 1, S.white), g = 100 / S.gamma, lut = new Uint8ClampedArray(256);
-  for (let v = 0; v < 256; v++) lut[v] = Math.pow(clamp((v - lo) / (hi - lo), 0, 1), g) * 255;
-  const kc = parseInt(S.koColor.slice(1), 16), kr = kc >> 16, kg = kc >> 8 & 255, kb = kc & 255, th = (S.koTol * 4.42) ** 2;
-  for (let p = 0; p < d.length; p += 4) {
-    if (S.koOn && (d[p] - kr) ** 2 + (d[p+1] - kg) ** 2 + (d[p+2] - kb) ** 2 <= th) { d[p+3] = 0; continue; }
-    d[p] = lut[d[p]]; d[p+1] = lut[d[p+1]]; d[p+2] = lut[d[p+2]];
-  }
+/* ---------- Penyesuaian warna, knockout, dan erosi ---------- */
+function makeAdj() {
+  const sat = S.sat / 100, k = S.bri / 100, tp = S.temp * 0.6, tn = S.tint * 0.6, vb = S.vib / 100;
+  const cf = (259 * (S.contrast + 255)) / (255 * (259 - S.contrast));
+  const doT = tp !== 0 || tn !== 0, doV = vb !== 0, doC = S.contrast !== 0;
+  return (r, g, b, o) => {
+    if (doT) { r = clamp(r + tp, 0, 255); b = clamp(b - tp, 0, 255); g = clamp(g - tn, 0, 255); }
+    const gy = 0.299 * r + 0.587 * g + 0.114 * b;
+    let sv = sat;
+    if (doV) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); sv = sat * (1 + vb * (1 - (mx - mn) / 255)); }
+    r = gy + (r - gy) * sv; g = gy + (g - gy) * sv; b = gy + (b - gy) * sv;
+    r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+    g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+    b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+    if (doC) { r = clamp((r - 128) * cf + 128, 0, 255); g = clamp((g - 128) * cf + 128, 0, 255); b = clamp((b - 128) * cf + 128, 0, 255); }
+    o[0] = r; o[1] = g; o[2] = b;
+  };
 }
-// Tepi tegas dan pembuangan bintik kecil, diterapkan pada hasil.
-function finish(out, minArea) {
-  if (!S.solid && !(minArea > 1)) return;
-  const w = out.width, h = out.height, c = out.getContext('2d'), im = c.getImageData(0, 0, w, h), d = im.data;
-  if (S.solid) for (let p = 3; p < d.length; p += 4) d[p] = d[p] >= 128 ? 255 : 0;
-  if (minArea > 1) {
-    const seen = new Uint8Array(w * h), q = new Int32Array(w * h);
-    for (let s = 0; s < w * h; s++) {
-      if (seen[s] || !d[s*4+3]) continue;
-      let head = 0, n = 1; q[0] = s; seen[s] = 1;
-      const add = j => { if (!seen[j] && d[j*4+3]) { seen[j] = 1; q[n++] = j; } };
-      while (head < n) {
-        const i = q[head++], x = i % w;
-        if (x > 0) add(i - 1);
-        if (x < w - 1) add(i + 1);
-        if (i >= w) add(i - w);
-        if (i < w * (h - 1)) add(i + w);
+// Erosi alfa (kernel plus) sebanyak n piksel pada Uint8Array a berukuran w*h.
+function erodeA(a, w, h, n) {
+  let b = new Uint8Array(w * h);
+  for (let it = 0; it < n; it++) {
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const i = row + x; let m = a[i];
+        if (m) {
+          if (x > 0 && a[i - 1] < m) m = a[i - 1];
+          if (x < w - 1 && a[i + 1] < m) m = a[i + 1];
+          if (y > 0 && a[i - w] < m) m = a[i - w];
+          if (y < h - 1 && a[i + w] < m) m = a[i + w];
+        }
+        b[i] = m;
       }
-      if (n < minArea) for (let k = 0; k < n; k++) d[q[k]*4+3] = 0;
+    }
+    const t = a; a = b; b = t;
+  }
+  return a;
+}
+// Hapus warna yang sama dengan kaus, lalu (opsional) kecilkan tepi siluet. Satuan "px" mengikuti ukuran cetak.
+function applyKnock(d, w, h, scale, withShrink) {
+  if (S.knockMode !== 'none') {
+    const black = S.knockMode === 'black', mode = S.kMode;
+    const thr = S.kTol / 100 * 255, lim = black ? thr : 255 - thr;
+    const soft = mode === 'deep', span = soft ? thr * 1.5 : 0;
+    for (let p = 0; p < d.length; p += 4) {
+      if (!d[p + 3]) continue;
+      if (mode === 'pure') {
+        if (black ? (d[p] < 3 && d[p + 1] < 3 && d[p + 2] < 3) : (d[p] > 252 && d[p + 1] > 252 && d[p + 2] > 252)) d[p + 3] = 0;
+        continue;
+      }
+      const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+      if (black ? lum < lim : lum > lim) d[p + 3] = 0;
+      else if (soft) {
+        const f = black ? (lum - lim) / span : (lim - lum) / span;
+        if (f < 1) d[p + 3] = d[p + 3] * f;
+      }
     }
   }
-  c.putImageData(im, 0, 0);
+  if (S.glue) {
+    // Proteksi lem: alfa tegas + buang bintik yang lebih kecil dari ±1 px cetak.
+    const k = Math.max(1, Math.round(scale / ((S.outW / S.w) || 1)));
+    let a = new Uint8Array(w * h);
+    for (let i = 0, p = 3; i < a.length; i++, p += 4) a[i] = d[p] >= 128 ? 255 : 0;
+    a = erodeA(a, w, h, k);
+    let inv = new Uint8Array(w * h); for (let i = 0; i < inv.length; i++) inv[i] = 255 - a[i];
+    inv = erodeA(inv, w, h, k);
+    for (let i = 0, p = 3; i < inv.length; i++, p += 4) d[p] = 255 - inv[i];
+  }
+  const n = withShrink ? Math.round(S.shrink * scale / ((S.outW / S.w) || 1)) : 0;
+  if (n > 0) {
+    let a = new Uint8Array(w * h);
+    for (let i = 0, p = 3; i < a.length; i++, p += 4) a[i] = d[p];
+    a = erodeA(a, w, h, n);
+    for (let i = 0, p = 3; i < a.length; i++, p += 4) d[p] = a[i];
+  }
 }
+// Penajaman (unsharp mask 3x3) pada kanal warna; alfa tidak diubah.
+const SHP = [0, 0.5, 1];
+function sharpenRGB(d, w, h, amt) {
+  if (!amt || w < 3 || h < 3) return;
+  let prev = new Uint8Array(w * 3), cur = new Uint8Array(w * 3), next = new Uint8Array(w * 3);
+  const load = (y, r) => { for (let x = 0, p = y * w * 4, o = 0; x < w; x++, p += 4, o += 3) { r[o] = d[p]; r[o + 1] = d[p + 1]; r[o + 2] = d[p + 2]; } };
+  load(0, prev); load(0, cur); load(1, next);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = (y * w + x) * 4; if (!d[p + 3]) continue;
+      const xl = (x > 0 ? x - 1 : x) * 3, xc = x * 3, xr = (x < w - 1 ? x + 1 : x) * 3;
+      for (let c = 0; c < 3; c++) {
+        const bl = (prev[xl + c] + prev[xc + c] + prev[xr + c] + cur[xl + c] + cur[xc + c] + cur[xr + c] + next[xl + c] + next[xc + c] + next[xr + c]) / 9;
+        d[p + c] = cur[xc + c] + amt * (cur[xc + c] - bl);
+      }
+    }
+    const t0 = prev; prev = cur; cur = next; next = t0;
+    if (y + 2 < h) load(y + 2, next); else next.set(cur);
+  }
+}
+// Lapisan putih: siluet desain (setelah knockout) yang dikecilkan sebesar choke.
+function underbaseCanvas(src, scale) {
+  const w = src.width, h = src.height, d = ctxOf(src).getImageData(0, 0, w, h).data;
+  applyKnock(d, w, h, scale, false);
+  let a = new Uint8Array(w * h);
+  for (let i = 0, p = 3; i < a.length; i++, p += 4) a[i] = d[p] > 127 ? 255 : 0;
+  const n = Math.round(S.choke * scale / ((S.outW / S.w) || 1));
+  if (n > 0) a = erodeA(a, w, h, n);
+  const c = mk(w, h), id = new ImageData(w, h), q = id.data;
+  for (let i = 0, p = 0; i < a.length; i++, p += 4) { if (a[i]) { q[p] = q[p + 1] = q[p + 2] = 255; q[p + 3] = 255; } }
+  c.getContext('2d').putImageData(id, 0, 0);
+  return c;
+}
+// Kotak batas siluet (untuk memangkas hasil warna dan lapisan putih secara sejajar).
+function silBox(src, scale) {
+  const w = src.width, h = src.height, d = ctxOf(src).getImageData(0, 0, w, h).data;
+  applyKnock(d, w, h, scale, true);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4 + 3;
+    for (let x = 0; x < w; x++) if (d[row + x * 4] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+/* ---------- Mesin halftone ---------- */
 function halftone(src, out, scale) {
   const w = src.width, h = src.height, minDot = S.minDot * scale;
   const o = out.getContext('2d'); o.clearRect(0, 0, w, h);
   const d = ctxOf(src).getImageData(0, 0, w, h).data;
-  prep(d);
-  // Mode LPI: sel dihitung dari DPI cetak; di pratinjau diperkecil sesuai skala keluaran.
-  const rel = scale * S.w / S.outW;
-  const cell = S.lpiOn ? Math.max(1.5, S.dpi / S.lpi * rel) : S.cell * scale, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
-  const shape = S.shape === 'square' ? 1 : S.shape === 'diamond' ? 2 : S.shape === 'ellipse' ? 3 : S.shape === 'line' ? 4 : 0, thD = th + Math.PI / 4, cD = Math.cos(thD), sD = Math.sin(thD);
-  const sat = S.sat / 100, k = S.bri / 100, maxR = cell * 0.7072, off = cell * 0.25;
+  sharpenRGB(d, w, h, SHP[S.sharp]);
+  applyKnock(d, w, h, scale, true);
+  const adj = makeAdj(), tmp = [0, 0, 0];
+  if (S.screen === 'cmyk') { halftoneCMYK(d, w, h, scale, o, adj, tmp); return; }
+  const cell = S.cell * scale, th = S.angle * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  const shape = S.shape === 'square' ? 1 : S.shape === 'diamond' ? 2 : 0, thD = th + Math.PI / 4, cD = Math.cos(thD), sD = Math.sin(thD);
+  const maxR = cell * 0.7072, off = cell * 0.25;
   const keep = S.keep, st = S.strength / 100, holes = keep && S.holes;
-  let adjC = null;
+  let adjC = null, edgeC = null;
   if (keep) {
     // Mode pertahankan warna: piksel asli (sudah disesuaikan) ditampilkan melalui topeng titik.
-    const ad = new ImageData(w, h), q = ad.data;
+    const ad = new ImageData(w, h), q = ad.data, needEdge = S.edge > 0, L = needEdge ? new Uint8Array(w * h) : null;
     for (let p = 0; p < d.length; p += 4) {
       const a = d[p + 3]; if (!a) continue;
-      let r = d[p], g = d[p + 1], b = d[p + 2];
-      const gy = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (S.knock && gy < 20) continue;
-      r = gy + (r - gy) * sat; g = gy + (g - gy) * sat; b = gy + (b - gy) * sat;
-      r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      adj(d[p], d[p + 1], d[p + 2], tmp);
+      let r = tmp[0], g = tmp[1], b = tmp[2];
       if (S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
       q[p] = r; q[p + 1] = g; q[p + 2] = b; q[p + 3] = a;
+      if (L) L[p >> 2] = 0.299 * r + 0.587 * g + 0.114 * b;
     }
     adjC = mk(w, h); adjC.getContext('2d').putImageData(ad, 0, 0);
+    if (needEdge) {
+      // Garis & tepi: deteksi tepi (Sobel) pada kecerahan; area tepi ditampilkan solid di atas pola titik.
+      const ed = new ImageData(w, h), e = ed.data, amt = S.edge / 100;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = y * w + x;
+          const gx = (L[i - w + 1] + 2 * L[i + 1] + L[i + w + 1]) - (L[i - w - 1] + 2 * L[i - 1] + L[i + w - 1]);
+          const gy = (L[i + w - 1] + 2 * L[i + w] + L[i + w + 1]) - (L[i - w - 1] + 2 * L[i - w] + L[i - w + 1]);
+          const sv = clamp((Math.abs(gx) + Math.abs(gy) - 60) / 180, 0, 1) * amt;
+          if (sv > 0) { const p = i * 4, a = q[p + 3]; if (a) { e[p] = q[p]; e[p + 1] = q[p + 1]; e[p + 2] = q[p + 2]; e[p + 3] = a * sv; } }
+        }
+      }
+      edgeC = mk(w, h); edgeC.getContext('2d').putImageData(ed, 0, 0);
+    }
   }
   const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
   for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
@@ -881,13 +1289,8 @@ function halftone(src, out, scale) {
       }
       if (sa < (keep ? 12 : 50)) continue;
       const A = keep ? Math.max(sa / 5 / 255, 0.75 * am / 255) : sa / 5 / 255;
-      let r = sr / sa, g = sg / sa, b = sb / sa;
-      if (!keep && S.knock && (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.08) continue;
-      const gy = 0.299 * r + 0.587 * g + 0.114 * b;
-      r = gy + (r - gy) * sat; g = gy + (g - gy) * sat; b = gy + (b - gy) * sat;
-      r = clamp(((r / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      g = clamp(((g / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
-      b = clamp(((b / 255 - 0.5) * k + 0.5) * k * 255, 0, 255);
+      adj(sr / sa, sg / sa, sb / sa, tmp);
+      let r = tmp[0], g = tmp[1], b = tmp[2];
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255, tone = dark ? 1 - lum : lum;
       const cov = keep ? Math.pow(A, 0.8) * (S.pack / 100) * (1 - st * (1 - tone)) : A * tone;
       let rad = holes ? cell * Math.sqrt(S.holeSize / 100 / Math.PI * Math.min(1, A)) : maxR * Math.sqrt(cov);
@@ -896,17 +1299,7 @@ function halftone(src, out, scale) {
       if (!keep && S.pure) { const mx = Math.max(r, g, b); if (mx > 0) { const f = 255 / mx; r *= f; g *= f; b *= f; } }
       if (keep) { if (!open) { o.fillStyle = holes ? 'rgba(0,0,0,' + (S.holeTr / 100) + ')' : '#000'; o.beginPath(); open = true; } }
       else { o.fillStyle = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')'; o.beginPath(); }
-      if (shape === 3) {
-        const rx = rad * 1.25, ry = rad * 0.8;
-        if (keep) o.moveTo(px + rx * cs, py + rx * sn);
-        o.ellipse(px, py, rx, ry, th, 0, 6.2832);
-      } else if (shape === 4) {
-        const hl = cell / 2 + 0.5, hh = Math.PI * rad * rad / cell / 2;
-        const ax = hl * cs, ay = hl * sn, bx = -hh * sn, by = hh * cs;
-        o.moveTo(px - ax - bx, py - ay - by); o.lineTo(px + ax - bx, py + ay - by);
-        o.lineTo(px + ax + bx, py + ay + by); o.lineTo(px - ax + bx, py - ay + by); o.closePath();
-      }
-      else if (shape === 0) { if (keep) o.moveTo(px + rad, py); o.arc(px, py, rad, 0, 6.2832); }
+      if (shape === 0) { if (keep) o.moveTo(px + rad, py); o.arc(px, py, rad, 0, 6.2832); }
       else {
         const hs = (shape === 2 ? 1.025 : 0.8862) * rad, c2 = shape === 2 ? cD : cs, s2 = shape === 2 ? sD : sn;
         o.moveTo(px + hs * (s2 - c2), py - hs * (s2 + c2));
@@ -921,15 +1314,93 @@ function halftone(src, out, scale) {
   if (open) o.fill();
   if (holes) o.globalCompositeOperation = 'source-over';
   else if (adjC) { o.globalCompositeOperation = 'source-in'; o.drawImage(adjC, 0, 0); o.globalCompositeOperation = 'source-over'; }
-  finish(out, S.speck * rel * rel);
+  if (edgeC) o.drawImage(edgeC, 0, 0);
+}
+// Satu lempeng CMYK (pi: 0=C, 1=M, 2=Y, 3=K) digambar ke ctx dengan warna col.
+function drawPlate(pg, col, ang, pi, d, w, h, scale, adj, tmp) {
+  const cell = S.cell * scale, minDot = S.minDot * scale, maxR = cell * 0.7072, off = cell * 0.25;
+  const n = Math.ceil(Math.hypot(w, h) / cell / 2) + 2, cx = w / 2, cy = h / 2;
+  const th = ang * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+  const ox = [0, off, -off, off, -off], oy = [0, off, off, -off, -off], sxo = [], syo = [];
+  for (let q = 0; q < 5; q++) { sxo.push(ox[q] * cs - oy[q] * sn); syo.push(ox[q] * sn + oy[q] * cs); }
+  pg.fillStyle = col; let open = false, cnt = 0;
+  for (let j = -n; j <= n; j++) {
+    for (let i = -n; i <= n; i++) {
+      const px = cx + i * cell * cs - j * cell * sn, py = cy + i * cell * sn + j * cell * cs;
+      if (px < -cell || py < -cell || px > w + cell || py > h + cell) continue;
+      let sa = 0, sr = 0, sg = 0, sb = 0;
+      for (let q = 0; q < 5; q++) {
+        const x = Math.round(px + sxo[q]), y = Math.round(py + syo[q]);
+        if (x < 0 || y < 0 || x >= w || y >= h) continue;
+        const p = (y * w + x) * 4, a = d[p + 3];
+        sa += a; sr += d[p] * a; sg += d[p + 1] * a; sb += d[p + 2] * a;
+      }
+      if (sa < 12) continue;
+      const A = sa / 5 / 255;
+      adj(sr / sa, sg / sa, sb / sa, tmp);
+      const r = tmp[0] / 255, g = tmp[1] / 255, b = tmp[2] / 255, kk = 1 - Math.max(r, g, b);
+      let v;
+      if (pi === 3) v = kk;
+      else { const den = 1 - kk; if (den < 0.001) continue; v = ((pi === 0 ? r : pi === 1 ? g : b) * -1 + 1 - kk) / den; }
+      v = clamp(v, 0, 1);
+      let rad = maxR * Math.sqrt(v * A);
+      if (rad * 2 < minDot) { if (rad * 2 < minDot * 0.5) continue; rad = minDot / 2; }
+      if (!open) { pg.beginPath(); open = true; }
+      pg.moveTo(px + rad, py); pg.arc(px, py, rad, 0, 6.2832);
+      if (++cnt >= 4096) { pg.fill(); open = false; cnt = 0; }
+    }
+  }
+  if (open) pg.fill();
+}
+// Trama CMYK: empat lempeng (C 15°, M 75°, Y 0°, K 45°) digabung dengan multiply di atas kertas putih, lalu putih diubah menjadi transparan.
+function halftoneCMYK(d, w, h, scale, o, adj, tmp) {
+  const cell = S.cell * scale, minDot = S.minDot * scale, maxR = cell * 0.7072, off = cell * 0.25;
+  const pc = mk(w, h), pg = pc.getContext('2d');
+  pg.fillStyle = '#fff'; pg.fillRect(0, 0, w, h);
+  pg.globalCompositeOperation = 'multiply';
+  const plates = [['#00AEEF', 15], ['#EC008C', 75], ['#FFF200', 0], ['#231F20', 45]];
+  const n = Math.ceil(Math.hypot(w, h) / cell / 2) + 2, cx = w / 2, cy = h / 2;
+  plates.forEach(([col, ang], pi) => drawPlate(pg, col, ang, pi, d, w, h, scale, adj, tmp));
+  const id = pg.getImageData(0, 0, w, h), q = id.data;
+  for (let p = 0; p < q.length; p += 4) {
+    const m = Math.min(q[p], q[p + 1], q[p + 2]), ar = 255 - m;
+    if (ar < 3) { q[p] = q[p + 1] = q[p + 2] = q[p + 3] = 0; continue; }
+    const f = 255 / ar;
+    q[p] = clamp((q[p] - m) * f, 0, 255); q[p + 1] = clamp((q[p + 1] - m) * f, 0, 255); q[p + 2] = clamp((q[p + 2] - m) * f, 0, 255); q[p + 3] = ar;
+  }
+  o.putImageData(id, 0, 0);
 }
 function blit() {
   if (!S.ht) return;
   vctx.clearRect(0, 0, S.w, S.h);
+  if (S.sim && S.under && !S.showOrig) vctx.drawImage(S.under, 0, 0);
   vctx.drawImage(S.showOrig ? S.work : S.ht, 0, 0);
+  if (S.cmp && !S.showOrig) {
+    const x = Math.round(S.w * S.cmpPos / 100), lw = Math.max(2, Math.round(S.w / 400));
+    vctx.save(); vctx.beginPath(); vctx.rect(0, 0, x, S.h); vctx.clip(); vctx.clearRect(0, 0, S.w, S.h); vctx.drawImage(S.work, 0, 0); vctx.restore();
+    vctx.fillStyle = '#fff'; vctx.fillRect(x - lw / 2, 0, lw, S.h); vctx.fillStyle = '#000'; vctx.fillRect(x + lw / 2, 0, Math.max(1, lw / 2), S.h);
+  }
 }
 let rt = 0;
+function showLpi() {
+  if (!S.w || !S.outW) return;
+  const v = S.dpi / (S.cell * S.outW / S.w);
+  $('lpi').value = (Math.round(v * 10) / 10).toString();
+  document.querySelectorAll('#lpiChips [data-lpi]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(v - +b.dataset.lpi) < 0.6)));
+}
+document.querySelectorAll('#lpiChips [data-lpi]').forEach(b => b.addEventListener('click', () => {
+  $('lpi').value = b.dataset.lpi; $('lpi').dispatchEvent(new Event('input')); showLpi();
+}));
+$('lpi').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  if (!S.w || !(v > 0)) return;
+  setKey('cell', clamp(Math.round(S.dpi / v * S.w / S.outW * 20) / 20, 1, 16));
+  syncPresets(); render();
+});
+$('lpi').addEventListener('change', showLpi);
 function render(now) {
+  if (document.activeElement !== $('lpi')) showLpi();
+  syncDpiChips();
   if (!S.work) return;
   clearTimeout(rt); $('busy').classList.add('on');
   rt = setTimeout(doRender, now ? 30 : 140);
@@ -937,7 +1408,9 @@ function render(now) {
 function doRender() {
   clearTimeout(rt);
   if (!S.work) return;
-  halftone(S.work, S.ht, 1); blit(); $('busy').classList.remove('on');
+  halftone(S.work, S.ht, 1);
+  S.under = S.sim ? underbaseCanvas(S.work, 1) : null;
+  blit(); $('busy').classList.remove('on');
 }
 
 /* ---------- Zoom & geser ---------- */
@@ -1055,23 +1528,26 @@ async function pngWithDpi(blob, dpi) {
   out.set(buf.subarray(0, 33), 0); out.set(chunk, 33); out.set(buf.subarray(33), 54);
   return new Blob([out], { type: 'image/png' });
 }
-async function saveBlob(blob, filename, ow, oh) {
+async function saveBlob(blob, filename, ow, oh, dpi, tgt) {
+  dpi = dpi || S.dpi;
+  const toast = m => toastBase(m, tgt);
   let dl = null;
   try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (_) { dl = null; }
   if (dl) {
-    try { await dl.save({ filename, data: blob }); toast(t('okSaved', ow, oh, S.dpi)); }
+    try { await dl.save({ filename, data: blob }); toast(t('okSaved', ow, oh, dpi)); return true; }
     catch (err) {
       const c = err && err.code;
       toast(c === 'declined' ? t('eDecl') : c === 'host_unavailable' ? t('eHost') : t('eSave', (err && err.message) || c || t('eUnk')));
     }
-    return;
+    return false;
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast(t('okDl', ow, oh, S.dpi));
+  toast(t('okDl', ow, oh, dpi));
+  return true;
 }
 /* ---------- Ukuran cetak ---------- */
-const PAGES = { a4:[8.2677, 11.6929], a3:[11.6929, 16.5354] };
+const PAGES = { a4:[8.2677, 11.6929], a3:[11.6929, 16.5354], a3p:[12.9528, 19.0157] };
 const dec = () => S.unit === 'px' ? 0 : S.unit === 'cm' ? 2 : 3;
 const toU = px => S.unit === 'px' ? px : S.unit === 'cm' ? px / S.dpi * 2.54 : px / S.dpi;
 const fromU = v => S.unit === 'px' ? v : S.unit === 'cm' ? v / 2.54 * S.dpi : v * S.dpi;
@@ -1090,6 +1566,7 @@ function syncSizeChips() {
 }
 function showSize() {
   if (!S.w) return;
+  showLpi();
   $('outW').value = toU(S.outW).toFixed(dec()); $('outH').value = toU(S.outH).toFixed(dec());
   updateInfo(); updateDlLabel(); syncSizeChips();
 }
@@ -1149,54 +1626,501 @@ function cropAlpha(c) {
   o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
   return o;
 }
-function buildExport() {
-  let out;
-  if (S.outW === S.w && S.outH === S.h) { doRender(); out = S.ht; }
+function cropTo(c, box) {
+  if (!box || (box.x === 0 && box.y === 0 && box.w === c.width && box.h === c.height)) return c;
+  const o = mk(box.w, box.h);
+  o.getContext('2d').drawImage(c, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+  return o;
+}
+// Bangun hasil ekspor: warna dan/atau lapisan putih, terpangkas sejajar bila "Pangkas" aktif.
+function buildParts(wantColor, wantWhite) {
+  let src, scale = S.outW / S.w;
+  if (S.outW === S.w && S.outH === S.h) src = S.work;
   else {
-    const src = mk(S.outW, S.outH), g = src.getContext('2d');
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    src = mk(S.outW, S.outH);
+    const g = src.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(S.work, 0, 0, S.outW, S.outH);
-    out = mk(S.outW, S.outH);
-    halftone(src, out, S.outW / S.w);
   }
-  return S.crop ? cropAlpha(out) : out;
-}
-function whiteBase(src) {
-  const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data;
-  let m = new Uint8Array(w * h);
-  for (let i = 0; i < m.length; i++) m[i] = d[i*4+3] >= 128 ? 1 : 0;
-  for (let n = +$('choke').value; n > 0; n--) {
-    const e = new Uint8Array(w * h);
-    for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) e[i] = m[i] & m[i-1] & m[i+1] & m[i-w] & m[i+w];
-    m = e;
+  const box = S.crop ? silBox(src, scale) : null;
+  const r = {};
+  if (wantColor) {
+    let out;
+    if (src === S.work) { doRender(); out = S.ht; }
+    else { out = mk(S.outW, S.outH); halftone(src, out, scale); }
+    r.color = cropTo(out, box);
   }
-  const out = mk(w, h), im = new ImageData(w, h);
-  for (let i = 0; i < m.length; i++) if (m[i]) im.data.fill(255, i * 4, i * 4 + 4);
-  out.getContext('2d').putImageData(im, 0, 0);
-  return out;
+  if (wantWhite) r.white = cropTo(underbaseCanvas(src, scale), box);
+  return r;
 }
+const baseName = () => (S.name || 'desain').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'desain';
+const toPng = c => new Promise(res => c.toBlob(res, 'image/png'));
 
-function exportPng(white) {
+$('dl').addEventListener('click', () => {
   if (!S.work) return;
-  const btn = $(white ? 'dlWhite' : 'dl'); btn.disabled = true; btn.textContent = t('dlBusy');
+  const btn = $('dl'); btn.disabled = true; btn.textContent = t('dlBusy');
   setTimeout(async () => {
     try {
-      const color = buildExport(), out = white ? whiteBase(color) : color;
-      const blob = await new Promise(res => out.toBlob(res, 'image/png'));
+      const out = buildParts(true, false).color;
+      const blob = await toPng(out);
       if (!blob) throw new Error(t('ePngMk'));
-      const base = (S.name || 'desain').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'desain';
-      await saveBlob(await pngWithDpi(blob, S.dpi), base + (white ? '-white-base-' : '-halftone-') + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
+      await saveBlob(await pngWithDpi(blob, S.dpi), baseName() + '-halftone-' + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
     } catch (err) { toast(t('ePng', err && err.message ? err.message : t('eTry'))); }
-    btn.disabled = false; if (white) btn.textContent = t('dlWhite'); else updateDlLabel();
+    btn.disabled = false; updateDlLabel();
   }, 30);
+});
+$('dlWhite').addEventListener('click', () => {
+  if (!S.work) return;
+  const btn = $('dlWhite'), lab = btn.textContent; btn.disabled = true; btn.textContent = t('dlBusy');
+  setTimeout(async () => {
+    try {
+      const out = buildParts(false, true).white;
+      const blob = await toPng(out);
+      if (!blob) throw new Error(t('ePngMk'));
+      await saveBlob(await pngWithDpi(blob, S.dpi), baseName() + '-white-underbase-' + out.width + 'x' + out.height + '-' + S.dpi + 'dpi.png', out.width, out.height);
+    } catch (err) { toast(t('ePng', err && err.message ? err.message : t('eTry'))); }
+    btn.disabled = false; btn.textContent = t('dlWhite');
+  }, 30);
+});
+$('sim').addEventListener('change', () => { S.sim = $('sim').checked; doRender(); });
+
+/* ---------- Lembar gang (gang sheet) ---------- */
+const G = { items: [], sel: -1, zoom: 6, rw: 58, rl: 300, dpi: 300, drag: null, open: false, last: null };
+const gcv = $('gcv'), gx = gcv.getContext('2d'), GM = 0.5, GAP = 0.5;
+const gNum = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : d; };
+const gSay = m => toast(m, $('gStatus'));
+const gUsedLen = () => G.items.reduce((m, it) => Math.max(m, it.y + it.h), 0) + (G.items.length ? GM : 0);
+function gSyncDims() { G.rw = Math.min(200, gNum('gRW', 58)); G.rl = Math.min(1000, gNum('gRL', 300)); G.dpi = Math.round(Math.min(1200, Math.max(72, gNum('gDpi', 300)))); }
+function gSel() { return G.items[G.sel] || null; }
+function gSyncSel() {
+  const it = gSel(); $('gSel').style.display = it ? '' : 'none';
+  if (it) { $('gW').value = it.w.toFixed(2); $('gH').value = it.h.toFixed(2); }
 }
-$('dl').addEventListener('click', () => exportPng(false));
-$('dlWhite').addEventListener('click', () => exportPng(true));
+function gUpdate() {
+  if (!G.open) return;
+  gSyncDims();
+  const z = G.zoom, w = Math.round(G.rw * z), h = Math.round(G.rl * z);
+  gcv.width = w; gcv.height = h; gcv.style.width = w + 'px'; gcv.style.height = h + 'px';
+  const cs = getComputedStyle(document.documentElement);
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  gx.fillStyle = dark ? '#1b1d22' : '#f1f2f4'; gx.fillRect(0, 0, w, h);
+  gx.strokeStyle = dark ? '#2b2e35' : '#d7dae0'; gx.lineWidth = 1; gx.beginPath();
+  for (let c = 10; c < G.rw; c += 10) { gx.moveTo(Math.round(c * z) + .5, 0); gx.lineTo(Math.round(c * z) + .5, h); }
+  for (let c = 10; c < G.rl; c += 10) { gx.moveTo(0, Math.round(c * z) + .5); gx.lineTo(w, Math.round(c * z) + .5); }
+  gx.stroke();
+  gx.fillStyle = dark ? '#8b909a' : '#6b7080'; gx.font = '11px system-ui,sans-serif';
+  for (let c = 10; c < G.rl; c += 10) gx.fillText(c + ' cm', 3, c * z - 3);
+  const used = gUsedLen();
+  if (used > 0) { gx.strokeStyle = '#e5484d'; gx.setLineDash([6, 4]); gx.beginPath(); gx.moveTo(0, used * z); gx.lineTo(w, used * z); gx.stroke(); gx.setLineDash([]); }
+  G.items.forEach((it, i) => {
+    const dw = it.w * z, dh = it.h * z, cx = it.x * z + dw / 2, cy = it.y * z + dh / 2;
+    gx.save(); gx.translate(cx, cy); gx.scale(it.mir ? -1 : 1, 1); if (it.rot) gx.rotate(Math.PI / 2);
+    gx.fillStyle = dark ? '#ffffff14' : '#00000010';
+    const pw = it.rot ? dh : dw, ph = it.rot ? dw : dh;
+    gx.fillRect(-pw / 2, -ph / 2, pw, ph); gx.drawImage(it.thumb, -pw / 2, -ph / 2, pw, ph); gx.restore();
+    gx.lineWidth = i === G.sel ? 2 : 1; gx.strokeStyle = i === G.sel ? '#3b82f6' : (dark ? '#ffffff40' : '#00000040');
+    gx.strokeRect(it.x * z + .5, it.y * z + .5, dw, dh);
+    if (i === G.sel) { gx.fillStyle = '#3b82f6'; gx.fillRect(it.x * z + dw - 5, it.y * z + dh - 5, 10, 10); }
+  });
+  $('gZoomOut').textContent = z + ' px/cm';
+  $('gUsed').textContent = G.items.length ? t('gUsed', used.toFixed(1), G.rl, G.items.length) : t('gNone');
+  $('gExpUsed').disabled = $('gExpFull').disabled = !G.items.length;
+  gSyncSel();
+  if (used > G.rl) gSay(t('gOver'));
+}
+function gFree(x, y, w, h, skip) {
+  if (x < GM - 1e-6 || x + w > G.rw - GM + 1e-6) return false;
+  return !G.items.some((o, i) => i !== skip && x < o.x + o.w + GAP && x + w + GAP > o.x && y < o.y + o.h + GAP && y + h + GAP > o.y);
+}
+function gPlace(it) {
+  for (let y = GM; y < 5000; y += 0.5) for (let x = GM; x + it.w <= G.rw - GM + 1e-6; x += 0.5) if (gFree(x, y, it.w, it.h, -1)) { it.x = x; it.y = y; return; }
+  it.x = GM; it.y = gUsedLen() + GAP;
+}
+function gMkThumb(c) {
+  const m = Math.min(1, 900 / Math.max(c.width, c.height)), t2 = mk(Math.max(1, Math.round(c.width * m)), Math.max(1, Math.round(c.height * m)));
+  const g = t2.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, t2.width, t2.height); return t2;
+}
+function gAdd(blob, c, dpi) {
+  const w = c.width / dpi * 2.54, h = c.height / dpi * 2.54;
+  const it = { blob, thumb: gMkThumb(c), w, h, ar: c.width / c.height, rot: 0, mir: false, x: 0, y: 0, iw: c.width, ih: c.height };
+  if (w > G.rw - 2 * GM) { it.w = G.rw - 2 * GM; it.h = it.w / it.ar; }
+  gPlace(it); G.items.push(it); G.sel = G.items.length - 1;
+  gSay(t('gAdded', it.w.toFixed(1), it.h.toFixed(1)));
+  gUpdate();
+}
+function gOpen() {
+  G.open = true; G.last = document.activeElement; $('gang').hidden = false; document.body.style.overflow = 'hidden';
+  gUpdate(); $('gClose').focus();
+}
+function gShut() { G.open = false; $('gang').hidden = true; document.body.style.overflow = ''; if (G.last && G.last.focus) G.last.focus(); }
+$('gangOpen').addEventListener('click', gOpen);
+$('gClose').addEventListener('click', gShut);
+['gRW', 'gRL', 'gDpi'].forEach(id => $(id).addEventListener('change', gUpdate));
+$('gZoom').addEventListener('input', () => { G.zoom = parseFloat($('gZoom').value) || 6; gUpdate(); });
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(gUpdate, 0)));
+$('gAddCur').addEventListener('click', async () => {
+  if (!S.work) return;
+  gSay('…');
+  try {
+    const out = buildParts(true, false).color, blob = await toPng(out);
+    if (!blob) throw new Error(t('ePngMk'));
+    gSyncDims(); gAdd(blob, out, S.dpi);
+  } catch (err) { gSay(t('ePng', err && err.message ? err.message : t('eTry'))); }
+});
+$('gAddPng').addEventListener('click', () => $('gFile').click());
+$('gFile').addEventListener('change', async e => {
+  gSyncDims();
+  for (const f of Array.from(e.target.files || [])) {
+    try {
+      const bm = await createImageBitmap(f), c = mk(bm.width, bm.height); c.getContext('2d').drawImage(bm, 0, 0);
+      gAdd(f, c, G.dpi);
+    } catch (err) { gSay(t('ePng', (err && err.message) || t('eTry'))); }
+  }
+  e.target.value = '';
+});
+$('gAuto').addEventListener('click', () => {
+  gSyncDims();
+  const order = G.items.map((it, i) => i).sort((a, b) => G.items[b].h - G.items[a].h);
+  let x = GM, y = GM, rowH = 0;
+  order.forEach(i => {
+    const it = G.items[i];
+    if (x + it.w > G.rw - GM + 1e-6 && x > GM) { x = GM; y += rowH + GAP; rowH = 0; }
+    it.x = x; it.y = y; x += it.w + GAP; rowH = Math.max(rowH, it.h);
+  });
+  gUpdate();
+});
+$('gW').addEventListener('change', () => { const it = gSel(); if (!it) return; const v = parseFloat($('gW').value); if (v > 0) { it.w = v; it.h = v / (it.rot ? 1 / it.ar : it.ar); gUpdate(); } });
+$('gH').addEventListener('change', () => { const it = gSel(); if (!it) return; const v = parseFloat($('gH').value); if (v > 0) { it.h = v; it.w = v * (it.rot ? 1 / it.ar : it.ar); gUpdate(); } });
+$('gDup').addEventListener('click', () => { const it = gSel(); if (!it) return; const n = Object.assign({}, it); gPlace(n); G.items.push(n); G.sel = G.items.length - 1; gUpdate(); });
+$('gRot').addEventListener('click', () => { const it = gSel(); if (!it) return; it.rot ^= 1; const w = it.w; it.w = it.h; it.h = w; gUpdate(); });
+$('gMirX').addEventListener('click', () => { const it = gSel(); if (it) { it.mir = !it.mir; gUpdate(); } });
+$('gCen').addEventListener('click', () => { const it = gSel(); if (it) { it.x = (G.rw - it.w) / 2; gUpdate(); } });
+$('gDel').addEventListener('click', () => { if (G.sel >= 0) { G.items.splice(G.sel, 1); G.sel = -1; gUpdate(); } });
+$('gClear').addEventListener('click', () => { G.items = []; G.sel = -1; gUpdate(); });
+function gPt(e) {
+  const r = gcv.getBoundingClientRect(), k = gcv.width / r.width / G.zoom;
+  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k };
+}
+gcv.addEventListener('pointerdown', e => {
+  const p = gPt(e); let hit = -1, mode = 'move';
+  const sel = gSel(), hr = 9 * p.k;
+  if (sel && Math.abs(p.x - (sel.x + sel.w)) < hr && Math.abs(p.y - (sel.y + sel.h)) < hr) { hit = G.sel; mode = 'size'; }
+  else for (let i = G.items.length - 1; i >= 0; i--) { const it = G.items[i]; if (p.x >= it.x && p.x <= it.x + it.w && p.y >= it.y && p.y <= it.y + it.h) { hit = i; break; } }
+  G.sel = hit;
+  if (hit >= 0) { const it = G.items[hit]; G.drag = { mode, dx: p.x - it.x, dy: p.y - it.y }; gcv.setPointerCapture(e.pointerId); }
+  gUpdate();
+});
+gcv.addEventListener('pointermove', e => {
+  const it = gSel(); if (!G.drag || !it) return;
+  const p = gPt(e);
+  if (G.drag.mode === 'move') { it.x = Math.max(0, Math.min(G.rw - it.w, p.x - G.drag.dx)); it.y = Math.max(0, p.y - G.drag.dy); }
+  else { const asp = it.w / it.h; it.w = Math.max(0.5, Math.min(G.rw - it.x, p.x - it.x)); it.h = it.w / asp; }
+  gUpdate();
+});
+['pointerup', 'pointercancel'].forEach(n => gcv.addEventListener(n, () => { G.drag = null; }));
+document.addEventListener('keydown', e => {
+  if (!G.open) return;
+  if (e.key === 'Escape') { e.preventDefault(); gShut(); return; }
+  const tg = e.target, tag = tg && tg.tagName;
+  if (tag === 'INPUT' && (tg.type === 'number' || tg.type === 'text')) return;
+  const it = gSel(); if (!it) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('gDel').click(); }
+  else if (e.key.startsWith('Arrow')) {
+    e.preventDefault(); const st = e.shiftKey ? 1 : 0.1;
+    if (e.key === 'ArrowLeft') it.x = Math.max(0, it.x - st); else if (e.key === 'ArrowRight') it.x = Math.min(G.rw - it.w, it.x + st);
+    else if (e.key === 'ArrowUp') it.y = Math.max(0, it.y - st); else it.y += st;
+    gUpdate();
+  }
+});
+async function gExport(full) {
+  gSyncDims();
+  const len = full ? G.rl : Math.ceil(gUsedLen() * 10) / 10, dpi = G.dpi;
+  const pw = Math.round(G.rw / 2.54 * dpi), ph = Math.round(len / 2.54 * dpi);
+  if (full && pw * ph > 120e6) gSay(t('gFull'));
+  if (pw * ph > 268e6 || ph > 32000) { gSay(t('gBig')); return; }
+  const btns = [$('gExpUsed'), $('gExpFull')]; btns.forEach(b => b.disabled = true); gSay(t('dlBusy'));
+  try {
+    const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+    const g = c.getContext('2d'); if (!g) throw new Error(t('gBig'));
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    if ($('gMir').checked) { g.translate(pw, 0); g.scale(-1, 1); }
+    const k = dpi / 2.54;
+    for (const it of G.items) {
+      const bm = await createImageBitmap(it.blob), dw = it.w * k, dh = it.h * k;
+      g.save(); g.translate(it.x * k + dw / 2, it.y * k + dh / 2); g.scale(it.mir ? -1 : 1, 1); if (it.rot) g.rotate(Math.PI / 2);
+      g.drawImage(bm, -(it.rot ? dh : dw) / 2, -(it.rot ? dw : dh) / 2, it.rot ? dh : dw, it.rot ? dw : dh); g.restore();
+      if (bm.close) bm.close();
+    }
+    const blob = await toPng(c); if (!blob) throw new Error(t('gBig'));
+    await saveBlob(await pngWithDpi(blob, dpi), 'gangsheet-' + G.rw + 'x' + len + 'cm-' + dpi + 'dpi.png', pw, ph, dpi, $('gStatus'));
+  } catch (err) { gSay(err && err.message ? err.message : t('gBig')); }
+  btns.forEach(b => b.disabled = !G.items.length);
+}
+$('gExpUsed').addEventListener('click', () => gExport(false));
+$('gExpFull').addEventListener('click', () => gExport(true));
+
+
+/* ---------- Pisah warna (film sablon manual) ---------- */
+const SEP = { open: false, mode: 'spot', n: 4, pal: [], trap: 0, key: null, akey: '', last: null, tm: 0 };
+const sepSay = m => toast(m, $('sepStatus'));
+const hex2 = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const lumOf = c => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+function sepPrep(W, H) {
+  let c = S.work;
+  if (W !== S.w || H !== S.h) { c = mk(W, H); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(S.work, 0, 0, W, H); }
+  const d = ctxOf(c).getImageData(0, 0, W, H).data, scale = W / S.w;
+  sharpenRGB(d, W, H, SHP[S.sharp]);
+  applyKnock(d, W, H, scale, true);
+  return { w: W, h: H, d, scale };
+}
+function sepDetect() {
+  const w0 = Math.min(S.w, 220), h0 = Math.max(1, Math.round(w0 * S.h / S.w)), p = sepPrep(w0, h0);
+  const adj = makeAdj(), tmp = [0, 0, 0], pts = [];
+  for (let i = 0; i < w0 * h0; i++) { if (p.d[i * 4 + 3] < 128) continue; adj(p.d[i * 4], p.d[i * 4 + 1], p.d[i * 4 + 2], tmp); pts.push(tmp[0], tmp[1], tmp[2]); }
+  const m = pts.length / 3;
+  SEP.key = S.work; SEP.akey = [S.sat, S.bri, S.temp, S.tint, S.vib, S.contrast, S.knockMode, S.kTol, S.shrink].join();
+  if (!m) { SEP.pal = []; return; }
+  const k = Math.min(SEP.n, m), dist = (i, c) => { const a = pts[i * 3] - c[0], b = pts[i * 3 + 1] - c[1], e = pts[i * 3 + 2] - c[2]; return a * a + b * b + e * e; };
+  let mean = [0, 0, 0]; for (let i = 0; i < m; i++) { mean[0] += pts[i * 3]; mean[1] += pts[i * 3 + 1]; mean[2] += pts[i * 3 + 2]; }
+  mean = mean.map(v => v / m);
+  let first = 0, bd = Infinity; for (let i = 0; i < m; i++) { const dd = dist(i, mean); if (dd < bd) { bd = dd; first = i; } }
+  const cs = [[pts[first * 3], pts[first * 3 + 1], pts[first * 3 + 2]]], minD = new Float64Array(m).fill(Infinity);
+  while (cs.length < k) {
+    const lc = cs[cs.length - 1]; let best = 0, bv = -1;
+    for (let i = 0; i < m; i++) { const dd = dist(i, lc); if (dd < minD[i]) minD[i] = dd; if (minD[i] > bv) { bv = minD[i]; best = i; } }
+    cs.push([pts[best * 3], pts[best * 3 + 1], pts[best * 3 + 2]]);
+  }
+  const cnt = new Int32Array(k);
+  for (let it = 0; it < 10; it++) {
+    const sum = cs.map(() => [0, 0, 0]); cnt.fill(0);
+    for (let i = 0; i < m; i++) {
+      let bi = 0, b2 = Infinity; for (let c = 0; c < k; c++) { const dd = dist(i, cs[c]); if (dd < b2) { b2 = dd; bi = c; } }
+      cnt[bi]++; sum[bi][0] += pts[i * 3]; sum[bi][1] += pts[i * 3 + 1]; sum[bi][2] += pts[i * 3 + 2];
+    }
+    for (let c = 0; c < k; c++) if (cnt[c]) cs[c] = [sum[c][0] / cnt[c], sum[c][1] / cnt[c], sum[c][2] / cnt[c]];
+  }
+  SEP.pal = cs.filter((c, i) => cnt[i] > 0).sort((a, b) => lumOf(b) - lumOf(a)).map(c => c.map(Math.round));
+}
+function sepPalUI() {
+  const box = $('sepPal'); box.textContent = '';
+  SEP.pal.forEach((c, i) => {
+    const inp = document.createElement('input'); inp.type = 'color'; inp.value = hex2(c).toLowerCase(); inp.setAttribute('aria-label', t('sepPick', i + 1));
+    inp.addEventListener('input', () => { SEP.pal[i] = [parseInt(inp.value.slice(1, 3), 16), parseInt(inp.value.slice(3, 5), 16), parseInt(inp.value.slice(5, 7), 16)]; sepSched(); });
+    box.appendChild(inp);
+  });
+}
+function sepAssign(p) {
+  const { w, h, d } = p, adj = makeAdj(), tmp = [0, 0, 0], idx = new Uint8Array(w * h), pal = SEP.pal, n = pal.length, cnt = new Float64Array(n);
+  let tot = 0;
+  for (let i = 0, q = 0; i < idx.length; i++, q += 4) {
+    if (d[q + 3] < 128) { idx[i] = 255; continue; }
+    adj(d[q], d[q + 1], d[q + 2], tmp);
+    let bi = 0, bv = Infinity;
+    for (let c = 0; c < n; c++) { const a = tmp[0] - pal[c][0], b = tmp[1] - pal[c][1], e = tmp[2] - pal[c][2], dd = a * a + b * b + e * e; if (dd < bv) { bv = dd; bi = c; } }
+    idx[i] = bi; cnt[bi]++; tot++;
+  }
+  return { idx, cnt, tot };
+}
+function sepSpotLayer(idx, p, i) {
+  const { w, h } = p, n = Math.round(SEP.trap * p.scale / ((S.outW / S.w) || 1)), c = mk(w, h), id = new ImageData(w, h), q = id.data;
+  let a = null;
+  if (n > 0 && i < SEP.pal.length - 1) {
+    let inv = new Uint8Array(w * h); for (let k = 0; k < inv.length; k++) inv[k] = idx[k] === i ? 0 : 255;
+    a = erodeA(inv, w, h, n);
+  }
+  for (let k = 0, o = 3; k < idx.length; k++, o += 4) q[o] = a ? (a[k] === 0 ? 255 : 0) : (idx[k] === i ? 255 : 0);
+  c.getContext('2d').putImageData(id, 0, 0);
+  return c;
+}
+const PLATES = [['#00AEEF', 15, 'cyan', 'sepCy'], ['#EC008C', 75, 'magenta', 'sepMa'], ['#FFF200', 0, 'yellow', 'sepYe'], ['#231F20', 45, 'black', 'sepBk']];
+function sepPlateLayer(p, pi, col) {
+  const c = mk(p.w, p.h); drawPlate(c.getContext('2d'), col || '#000', PLATES[pi][1], pi, p.d, p.w, p.h, p.scale, makeAdj(), [0, 0, 0]); return c;
+}
+// Film akhir: tinta hitam, opsional cermin, tanda registrasi, label, dan latar putih.
+function sepFilm(layer, label, mPx) {
+  const m = SEP.marks ? mPx : 0, W = layer.width + 2 * m, H = layer.height + 2 * m, c = mk(W, H), g = c.getContext('2d');
+  if (SEP.white) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); }
+  g.save(); if (SEP.mir) { g.translate(W, 0); g.scale(-1, 1); }
+  g.drawImage(layer, m, m);
+  if (m) {
+    const lw = Math.max(1, Math.round(m * 0.05)), r = m * 0.22, mid = m / 2;
+    g.strokeStyle = '#000'; g.lineWidth = lw;
+    [[W / 2, mid], [W / 2, H - mid], [mid, H / 2], [W - mid, H / 2]].forEach(([x, y]) => {
+      g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.moveTo(x - r * 1.7, y); g.lineTo(x + r * 1.7, y); g.moveTo(x, y - r * 1.7); g.lineTo(x, y + r * 1.7); g.stroke();
+    });
+  }
+  g.restore();
+  if (m && label) { g.fillStyle = '#000'; g.font = '700 ' + Math.max(8, Math.round(m * 0.36)) + 'px system-ui,sans-serif'; g.textBaseline = 'middle'; g.fillText(label, m * 0.4, m / 2); }
+  return c;
+}
+function sepLabel(i, n) { return (SEP.mode === 'cmyk' ? PLATES[i][2].toUpperCase() + ' ' + PLATES[i][1] + '°' : hex2(SEP.pal[i])) + '  ' + (i + 1) + '/' + n; }
+function sepCount() { return SEP.mode === 'cmyk' ? 4 : SEP.pal.length; }
+function sepRender() {
+  if (!SEP.open || !S.work) return;
+  SEP.mir = $('sepMir').checked; SEP.marks = $('sepMarks').checked; SEP.white = $('sepWhiteBg').checked;
+  const W = Math.min(900, S.outW), H = Math.max(1, Math.round(W * S.outH / S.outW)), p = sepPrep(W, H), grid = $('sepGrid'), mPx = Math.round(S.dpi * 1.5 / 2.54 * W / S.outW);
+  grid.textContent = '';
+  const card = (cv, title, sw, extra, i, comp) => {
+    const el = document.createElement('div'); el.className = 'sepc' + (comp ? ' comp' : '');
+    const nm = document.createElement('div'); nm.className = 'nm';
+    if (sw) { const b = document.createElement('span'); b.className = 'sw'; b.style.background = sw; nm.appendChild(b); }
+    const tx = document.createElement('span'); tx.textContent = title; nm.appendChild(tx);
+    if (extra) { const sm = document.createElement('small'); sm.textContent = extra; nm.appendChild(sm); }
+    el.appendChild(nm); el.appendChild(cv);
+    if (i >= 0) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = t('sepDl'); b.addEventListener('click', () => sepExport([i])); el.appendChild(b); }
+    grid.appendChild(el);
+  };
+  let n = 0;
+  if (SEP.mode === 'cmyk') {
+    n = 4;
+    const comp = mk(W, H), cg = comp.getContext('2d'); cg.fillStyle = '#fff'; cg.fillRect(0, 0, W, H); cg.globalCompositeOperation = 'multiply';
+    PLATES.forEach((pl, pi) => drawPlate(cg, pl[0], pl[1], pi, p.d, W, H, p.scale, makeAdj(), [0, 0, 0]));
+    card(comp, t('sepComp'), null, '', -1, true);
+    PLATES.forEach((pl, pi) => card(sepFilm(sepPlateLayer(p, pi), sepLabel(pi, 4), mPx), t(pl[3]), pl[0], pl[1] + '°', pi));
+  } else {
+    if (SEP.key !== S.work) { sepDetect(); sepPalUI(); }
+    const a = sepAssign(p); n = SEP.pal.length;
+    if (!a.tot) { sepSay(t('sepNone')); $('sepInfo').textContent = ''; return; }
+    const comp = mk(W, H), cg = comp.getContext('2d'); cg.fillStyle = '#d9dce2'; cg.fillRect(0, 0, W, H);
+    const lays = SEP.pal.map((c, i) => sepSpotLayer(a.idx, p, i));
+    lays.forEach((l, i) => { const t2 = mk(W, H), tg = t2.getContext('2d'); tg.drawImage(l, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = hex2(SEP.pal[i]); tg.fillRect(0, 0, W, H); cg.drawImage(t2, 0, 0); });
+    card(comp, t('sepComp'), null, '', -1, true);
+    lays.forEach((l, i) => card(sepFilm(l, sepLabel(i, n), mPx), t('sepLayer', i + 1, n) + ' ' + hex2(SEP.pal[i]), hex2(SEP.pal[i]), t('sepCov', (a.cnt[i] / a.tot * 100).toFixed(1)), i));
+  }
+  $('sepInfo').textContent = t('sepInfo', n, S.outW, S.outH, S.dpi);
+  $('sepExp').disabled = !n;
+}
+function sepSched() { clearTimeout(SEP.tm); SEP.tm = setTimeout(sepRender, 120); }
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = [], now = new Date();
+  const dt = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1), dd = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  let off = 0;
+  files.forEach(f => {
+    const nm = enc.encode(f.name), lh = new DataView(new ArrayBuffer(30)), ch = new DataView(new ArrayBuffer(46));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(10, dt, true); lh.setUint16(12, dd, true);
+    lh.setUint32(14, f.crc, true); lh.setUint32(18, f.size, true); lh.setUint32(22, f.size, true); lh.setUint16(26, nm.length, true);
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(12, dt, true); ch.setUint16(14, dd, true);
+    ch.setUint32(16, f.crc, true); ch.setUint32(20, f.size, true); ch.setUint32(24, f.size, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    parts.push(lh.buffer, nm, f.blob); cen.push(ch.buffer, nm); off += 30 + nm.length + f.size;
+  });
+  const cs = cen.reduce((a, b) => a + (b.byteLength || b.length), 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+  return new Blob(parts.concat(cen, [end.buffer]), { type: 'application/zip' });
+}
+async function sepExport(list) {
+  if (!S.work) return;
+  SEP.mir = $('sepMir').checked; SEP.marks = $('sepMarks').checked; SEP.white = $('sepWhiteBg').checked;
+  const n = sepCount(), ids = list || Array.from({ length: n }, (_, i) => i), mPx = Math.round(S.dpi * 1.5 / 2.54), mm = SEP.marks ? 2 * mPx : 0;
+  if ((S.outW + mm) * (S.outH + mm) > 268e6) { sepSay(t('gBig')); return; }
+  const b1 = $('sepExp'); b1.disabled = true; sepSay(t('sepBusy'));
+  try {
+    await new Promise(r => setTimeout(r, 30));
+    const p = sepPrep(S.outW, S.outH), a = SEP.mode === 'spot' ? sepAssign(p) : null, base = baseName(), files = [];
+    if (a && !a.tot) throw new Error(t('sepNone'));
+    for (const i of ids) {
+      const layer = SEP.mode === 'cmyk' ? sepPlateLayer(p, i) : sepSpotLayer(a.idx, p, i), film = sepFilm(layer, sepLabel(i, n), mPx);
+      const blob = await toPng(film); if (!blob) throw new Error(t('ePngMk'));
+      const png = await pngWithDpi(blob, S.dpi), nm = base + '-film-' + (i + 1) + '-' + (SEP.mode === 'cmyk' ? PLATES[i][2] : hex2(SEP.pal[i]).slice(1)) + '-' + film.width + 'x' + film.height + '-' + S.dpi + 'dpi.png';
+      files.push({ name: nm, blob: png, size: png.size, crc: crc32(new Uint8Array(await png.arrayBuffer())), w: film.width, h: film.height });
+      sepSay(t('sepBusy') + ' ' + files.length + '/' + ids.length);
+    }
+    const ok = files.length === 1 ? await saveBlob(files[0].blob, files[0].name, files[0].w, files[0].h, S.dpi, $('sepStatus'))
+      : await saveBlob(zipStore(files), base + '-films-' + files.length + '.zip', files[0].w, files[0].h, S.dpi, $('sepStatus'));
+    if (ok && files.length > 1) sepSay(t('sepDone', files.length, files[0].w, files[0].h));
+  } catch (err) { sepSay(err && err.message ? err.message : t('gBig')); }
+  b1.disabled = false;
+}
+function sepShow() {
+  if (!S.work) return;
+  SEP.open = true; SEP.last = document.activeElement; $('sep').hidden = false; document.body.style.overflow = 'hidden';
+  const ak = [S.sat, S.bri, S.temp, S.tint, S.vib, S.contrast, S.knockMode, S.kTol, S.shrink].join();
+  if (SEP.key !== S.work || SEP.akey !== ak || !SEP.pal.length) sepDetect();
+  sepPalUI(); sepRender(); $('sepClose').focus();
+}
+function sepHide() { SEP.open = false; $('sep').hidden = true; document.body.style.overflow = ''; if (SEP.last && SEP.last.focus) SEP.last.focus(); }
+$('sepOpen').addEventListener('click', sepShow);
+$('sepClose').addEventListener('click', sepHide);
+$('sepExp').addEventListener('click', () => sepExport(null));
+$('sepDetect').addEventListener('click', () => { sepDetect(); sepPalUI(); sepRender(); });
+$('sepN').addEventListener('input', () => { SEP.n = parseInt($('sepN').value, 10) || 4; $('sepNOut').textContent = SEP.n; sepDetect(); sepPalUI(); sepSched(); });
+$('sepTrap').addEventListener('input', () => { SEP.trap = parseFloat($('sepTrap').value) || 0; $('sepTrapOut').textContent = SEP.trap + ' px'; sepSched(); });
+['sepMir', 'sepMarks', 'sepWhiteBg'].forEach(id => $(id).addEventListener('change', sepSched));
+document.querySelectorAll('[data-sepm]').forEach(b => b.addEventListener('click', () => {
+  SEP.mode = b.dataset.sepm;
+  document.querySelectorAll('[data-sepm]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('sepSpotBox').style.display = SEP.mode === 'spot' ? '' : 'none'; sepSched();
+}));
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(sepSched, 0)));
+document.addEventListener('keydown', e => { if (SEP.open && e.key === 'Escape') { e.preventDefault(); sepHide(); } });
+
+/* ---------- Mode dasar/lanjutan, hapus warna, penajaman, proteksi lem ---------- */
+function syncExtras() {
+  document.querySelectorAll('[data-kmode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kmode === S.kMode)));
+  document.querySelectorAll('[data-sharp]').forEach(b => b.setAttribute('aria-pressed', String(parseInt(b.dataset.sharp, 10) === S.sharp)));
+  $('glue').checked = S.glue; syncKnock();
+}
+document.querySelectorAll('[data-kmode]').forEach(b => b.addEventListener('click', () => { S.kMode = b.dataset.kmode; syncExtras(); render(); }));
+document.querySelectorAll('[data-sharp]').forEach(b => b.addEventListener('click', () => { S.sharp = parseInt(b.dataset.sharp, 10); syncExtras(); render(); }));
+$('glue').addEventListener('change', e => { S.glue = e.target.checked; render(); });
+function setMode(m) {
+  document.body.classList.toggle('basic', m === 'basic');
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  try { localStorage.setItem('halftoner-mode', m); } catch (_) {}
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+function syncDpiChips() {
+  const v = parseInt($('outDpi').value, 10);
+  document.querySelectorAll('#dpiChips [data-dpi]').forEach(b => b.setAttribute('aria-pressed', String(parseInt(b.dataset.dpi, 10) === v)));
+}
+document.querySelectorAll('#dpiChips [data-dpi]').forEach(b => b.addEventListener('click', () => {
+  const el = $('outDpi'); el.value = b.dataset.dpi;
+  el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); syncDpiChips();
+}));
+$('outDpi').addEventListener('input', syncDpiChips);
+$('cmp').addEventListener('change', e => { S.cmp = e.target.checked; $('cmpPos').hidden = !S.cmp; blit(); });
+$('cmpPos').addEventListener('input', e => { S.cmpPos = parseFloat(e.target.value); blit(); });
+
+/* ---------- Mockup kaus ---------- */
+const MOCK = { open: false, side: 'front', last: null };
+const TEE = {
+  front: { body: new Path2D('M30 8 L12 16 L2 38 L16 44 L24 34 L24 104 L76 104 L76 34 L84 44 L98 38 L88 16 L70 8 Q50 24 30 8 Z'), neck: new Path2D('M30 8 Q50 24 70 8'), top: 17 },
+  back: { body: new Path2D('M30 8 L12 16 L2 38 L16 44 L24 34 L24 104 L76 104 L76 34 L84 44 L98 38 L88 16 L70 8 Q50 13 30 8 Z'), neck: new Path2D('M30 8 Q50 13 70 8'), top: 14 }
+};
+function mockDraw() {
+  if (!MOCK.open || !S.ht) return;
+  const cv = $('mcv'), g = cv.getContext('2d'), K = 6, T = TEE[MOCK.side];
+  cv.width = 100 * K; cv.height = 112 * K; g.clearRect(0, 0, cv.width, cv.height);
+  const col = S.shirtC && S.shirtC !== 'none' ? S.shirtC : '#ffffff';
+  g.save(); g.scale(K, K);
+  g.fillStyle = col; g.fill(T.body);
+  g.save(); g.clip(T.body);
+  const gr = g.createLinearGradient(0, 0, 100, 0); gr.addColorStop(0, 'rgba(0,0,0,.22)'); gr.addColorStop(.3, 'rgba(0,0,0,0)'); gr.addColorStop(.7, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.22)');
+  g.fillStyle = gr; g.fillRect(0, 0, 100, 112); g.restore();
+  g.lineWidth = .4; g.strokeStyle = 'rgba(0,0,0,.4)'; g.stroke(T.body);
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(0,0,0,.3)'; g.stroke(T.neck);
+  const cw = S.outW / S.dpi * 2.54, ch = S.outH / S.dpi * 2.54, x = 50 - cw / 2;
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  if (S.sim && S.under) g.drawImage(S.under, x, T.top, cw, ch);
+  g.drawImage(S.ht, x, T.top, cw, ch);
+  g.restore();
+  const over = cw > 52 || T.top + ch > 104;
+  $('mockInfo').textContent = over ? t('mockOver', cw.toFixed(1), ch.toFixed(1)) : t('mockInfo', cw.toFixed(1), ch.toFixed(1));
+}
+function mockShow() { if (!S.ht) return; MOCK.open = true; MOCK.last = document.activeElement; $('mock').hidden = false; document.body.style.overflow = 'hidden'; if (S.sim && !S.under) S.under = underbaseCanvas(S.work, 1); mockDraw(); $('mockClose').focus(); }
+function mockHide() { MOCK.open = false; $('mock').hidden = true; document.body.style.overflow = ''; if (MOCK.last && MOCK.last.focus) MOCK.last.focus(); }
+$('mockOpen').addEventListener('click', mockShow);
+$('mockClose').addEventListener('click', mockHide);
+document.querySelectorAll('[data-mside]').forEach(b => b.addEventListener('click', () => {
+  MOCK.side = b.dataset.mside; document.querySelectorAll('[data-mside]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); mockDraw();
+}));
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setTimeout(mockDraw, 0)));
+document.addEventListener('keydown', e => { if (MOCK.open && e.key === 'Escape') { e.preventDefault(); mockHide(); } });
 
 /* ---------- Pintasan keyboard ---------- */
 document.addEventListener('keydown', e => {
   const tg = e.target, tag = tg && tg.tagName;
   if (tag === 'SELECT' || (tag === 'INPUT' && (tg.type === 'number' || tg.type === 'text'))) return;
+  if (G.open || SEP.open || MOCK.open) return;
+  if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) { e.preventDefault(); if (!$('redo').disabled) $('redo').click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!$('undo').disabled) $('undo').click(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
@@ -1208,8 +2132,10 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Mulai ---------- */
-syncStyle();
+syncStyle(); syncExtras(); syncKnock();
 applyLang();
+try { setMode(localStorage.getItem('halftoner-mode') === 'basic' ? 'basic' : 'adv'); } catch (_) {}
+syncDpiChips();
 syncPresets();
 setSource(makeSample(), 'contoh', true);
 })();
